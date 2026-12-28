@@ -4,18 +4,20 @@
    game.js    the rules
    story.js   the words
    save.js    saving, loading and backup codes
-   art.js     the map, Senti and the keepsakes
+   art.js     the map, Senti, the Syntis and the keepsakes
    format.js  numbers and lengths of time
    ============================================================ */
 
 import Big from './big.js';
 import {
-    advance, buyDeeper, buyEverything, buyKeepsake, buyStudy, DEEPER, deeperPrice, fillShelf, fresh, GUARDIANS, hire, KEEPSAKES,
-    known, leave, moodAt, moodLeft, MOODS, NEXT_ROAD, output, owns, passionFor, priceOf, ROAD, shared, SHELF, strength, studyPrice,
+    advance, buyDeeper, buyEverything, buyKeepsake, buyStudy, DEEPER, deeperPrice, fillShelf, fresh, hire, KEEPSAKES,
+    known, leave, moodAt, moodLeft, MOODS, NEXT_ROAD, output, owns, passionFor, priceOf, ROAD, shared, SHELF, strength, studyPrice, touched, WORKS,
+    // the Syntis
+    call, doorShut, findBook, HELP, holdDoor, met, offer, offerGain, offerNow, openParcel, parcelWorth, places, resting, stands, SYNTIS, topShelf,
 } from './game.js';
-import { LETTERS, VOLUMES, volumesRead } from './story.js';
+import { LETTERS, VOICES, VOLUMES, volumesRead } from './story.js';
 import { fromCode, load, store, toCode, unpack, pack, watch, wipe } from './save.js';
-import { drawMap, SENTI, tally, thing } from './art.js';
+import { drawMap, figure, SENTI, tally, thing } from './art.js';
 import { length, number, price, useLetters } from './format.js';
 
 const $ = (id) => document.getElementById(id);
@@ -26,7 +28,7 @@ state.look ??= { letters: false, nation: 'sagacity' };
 
 let stopped = false;          // another tab has taken over, or the page is about to reload
 let page = null, open = null, letterOpen = null, sure = false;
-let readBefore = volumesRead(state.everMost), lettersBefore = 0;
+let readBefore = volumesRead(state.everMost), lettersBefore = 0, metBefore = SYNTIS.filter((one) => met(state, one.key)).length;
 
 const lettersRead = () => LETTERS.filter((one) => state.ended >= one.ended).length;
 
@@ -91,21 +93,19 @@ function catchUp() {
     if (away) {
         const left = state.ended - ended;
         const got = left ? `${number(state.passion.minus(passion))} Passion, by setting out ${left === 1 ? 'once' : `${left} times`}` : `${number(state.knowledge.minus(before).max(0))} Knowledge`;
-        tell(`You were away for ${length(gone)}. The guardians kept going and brought in ${got}.`, 20000);
+        tell(`You were away for ${length(gone)}. The Archive kept going and brought in ${got}.`, 20000);
     }
 }
 
 
 /* ---------------- building the page ---------------- */
 
-const JOBS = ['Gathers Knowledge', ...GUARDIANS.slice(0, -1).map((one) => `Recruits ${one.key === 'resource' ? 'Resource' : `the ${one.name}`}`)];
-
-const tiers = GUARDIANS.map((one, tier) => {
+const tiers = WORKS.map((one, tier) => {
     const row = document.createElement('li');
-    row.innerHTML = `<div class="who"><h3></h3><p></p></div><div class="shelf" aria-hidden="true">${'<i></i>'.repeat(SHELF)}</div>
+    row.innerHTML = `<div class="who"><h3></h3><p></p></div><div class="shelf">${'<i></i>'.repeat(SHELF)}</div>
         <div class="count"><b></b><span></span></div><button type="button" class="act"><span></span> <b></b></button>`;
     row.querySelector('h3').textContent = one.name;
-    row.querySelector('.who p').textContent = JOBS[tier];
+    row.querySelector('.who p').textContent = one.does;
     row.hidden = true;
     $('tiers').append(row);
 
@@ -116,10 +116,16 @@ const tiers = GUARDIANS.map((one, tier) => {
     });
 
     const [countEl, multEl] = row.querySelector('.count').children, button = row.querySelector('button');
-    button.addEventListener('click', () => { fillShelf(state, tier); draw(); });
+    button.addEventListener('click', () => fill(tier));
 
-    return { row, books: [...row.querySelectorAll('i')], countEl, multEl, button, words: button.children[0], cost: button.children[1] };
+    return { row, books: [...row.querySelectorAll('i')], shelf: row.querySelector('.shelf'), countEl, multEl, button, words: button.children[0], cost: button.children[1] };
 });
+
+function fill(tier) {
+    if (fillShelf(state, tier)) touched(state);
+
+    draw();
+}
 
 $('portrait').innerHTML = SENTI;
 
@@ -191,6 +197,151 @@ for (const button of document.querySelectorAll('[data-go]')) button.addEventList
 
 /* ---------------- drawing ---------------- */
 
+/* The line-up. Everyone you have met, and the shape of whoever is next. */
+const SHORT = { resource: 'Resource', medic: 'Medic', archivist: 'Archives', priestess: 'Priestess', law: 'Law', warrior: 'Warrior', leader: 'Leader' };
+
+const line = SYNTIS.map((one) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'synti';
+    button.innerHTML = `${figure(one.key)}<span></span>`;
+    button.addEventListener('click', () => { call(state, one.key); draw(); });
+    $('line').append(button);
+
+    return { ...one, button, label: button.lastElementChild };
+});
+
+const clock = (seconds) => `${Math.floor(Math.ceil(seconds) / 60)}:${String(Math.ceil(seconds) % 60).padStart(2, '0')}`;
+
+/* What each of them does, and the thing you do with them. `now` is asked
+   ten times a second and gives a line of news and what the button says. */
+const WAYS = {
+    resource: {
+        does: 'Brings a parcel every minute and holds on to five. Each is worth a minute and a half of Knowledge.',
+        press: 'Open a parcel', act: () => openParcel(state, volumesRead(state.everMost), moodAt(state, Date.now())),
+        now: (volumes, mood) => ({
+            news: state.help.parcels ? `${state.help.parcels} waiting` : `Back in ${clock(HELP.parcelEvery - state.help.walked)}`,
+            side: number(parcelWorth(state, volumes, mood)), can: state.help.parcels > 0,
+        }),
+    },
+    medic: {
+        does: 'Leave the shelves alone and they get faster, up to half as fast again after three minutes. Adding anything by hand starts it over.',
+        now: () => ({ news: `Everything \u00d7${resting(state).toFixed(2)}`, part: Math.min(1, state.help.rest / HELP.restFor) }),
+    },
+    archivist: {
+        does: 'Hides a glowing book on your shelves. Find it, and everything works 2.5 times as fast for half a minute.',
+        now: () => state.help.found > 0 ? { news: `Found. Everything \u00d7${HELP.foundGain} for ${clock(state.help.found)}`, part: state.help.found / HELP.foundFor }
+            : { news: state.help.hidden ? 'She has hidden one. Look along the shelves' : 'She is looking for a good place' },
+    },
+    priestess: {
+        does: 'Give up your Stray Pages and Restless Quills. The more there are, the faster your highest shelf works, until you leave.',
+        press: 'Make the offering', act: () => offer(state),
+        now: () => {
+            const next = offerGain(offerNow(state)), so = offerGain(state.help.offered), high = topShelf(state) >= 2, more = offerNow(state) > state.help.offered;
+            return { news: high ? `${WORKS[topShelf(state)].name} \u00d7${so.toFixed(2)}` : 'She is waiting for you to have a Lantern Desk', side: more ? `\u00d7${next.toFixed(2)}` : '', can: high && more };
+        },
+    },
+    law: {
+        does: 'One shelf works five times as fast. You choose which, and may change your mind.',
+        now: () => ({ news: `${WORKS[state.help.favour].name} \u00d7${HELP.favour}` }),
+    },
+    warrior: {
+        does: 'Hold the cold door for a minute. Nothing can be added until it is over, and then everything is 12% faster until you leave.',
+        press: 'Hold the door', act: () => holdDoor(state),
+        now: () => ({
+            news: doorShut(state) ? `${clock(state.help.door)} left. Touch nothing` : `Held ${state.help.held} of ${HELP.doorMost} times. Everything \u00d7${(HELP.doorGain ** state.help.held).toFixed(2)}`,
+            part: doorShut(state) ? 1 - state.help.door / HELP.doorFor : undefined, side: '', can: !doorShut(state) && state.help.held < HELP.doorMost,
+        }),
+    },
+};
+
+const helpers = Object.entries(WAYS).map(([key, way]) => {
+    const el = document.createElement('article');
+    el.innerHTML = `<h3></h3><q></q><p class="does"></p><p class="state"></p><div class="path"><i></i></div>${way.press ? '<button type="button" class="act"><span></span> <b></b></button>' : ''}`;
+    el.querySelector('h3').textContent = SYNTIS.find((one) => one.key === key).name;
+    el.querySelector('.does').textContent = way.does;
+    el.hidden = true;
+
+    const button = el.querySelector('button');
+
+    if (button) {
+        button.firstElementChild.textContent = way.press;
+        button.addEventListener('click', () => { way.act(); draw(); });
+    }
+
+    if (key === 'law') {
+        const pick = document.createElement('select');
+        pick.setAttribute('aria-label', 'The shelf he favours');
+        pick.append(...WORKS.map((one, tier) => new Option(one.name, tier)));
+        pick.addEventListener('change', () => { state.help.favour = Number(pick.value); draw(); });
+        el.append(pick);
+        way.pick = pick;
+    }
+
+    $('helpers').append(el);
+    return { key, way, el, quote: el.querySelector('q'), news: el.querySelector('.state'), bar: el.querySelector('.path'), button };
+});
+
+/* The book the Guardian hides. There is only ever one. */
+const lost = document.createElement('button');
+lost.type = 'button';
+lost.className = 'lost';
+lost.setAttribute('aria-label', 'The hidden book');
+lost.addEventListener('click', () => { findBook(state); draw(); });
+
+function drawSyntis(volumes, mood) {
+    const count = line.filter((one) => met(state, one.key)).length;
+    show($('syntis'), count > 0);
+
+    line.forEach((one, i) => {
+        show(one.button, i <= count);
+        const here = i < count, beside = here && stands(state, one.key);
+        one.button.classList.toggle('stranger', !here);
+        one.button.classList.toggle('beside', beside);
+        one.button.disabled = !here || one.key === 'leader';
+        one.button.setAttribute('aria-pressed', String(beside));
+        say(one.label, here ? SHORT[one.key] : number(one.at));
+        if (!here) one.button.setAttribute('aria-label', `Somebody you will meet at ${number(one.at)} Knowledge`);
+        else one.button.removeAttribute('aria-label');
+    });
+
+    const room = places(state), taken = state.help.beside.length;
+    say($('line-note'), taken ? `${taken} of ${room} beside you.${met(state, 'leader') ? ' The Leader has made room for one more.' : room === 1 && count > 1 ? ' Calling somebody else over sends them back.' : ''}` : 'Call somebody over to stand with you.');
+
+    show($('helpers'), taken > 0);
+
+    for (const one of helpers) {
+        const on = stands(state, one.key);
+        show(one.el, on);
+        if (!on) continue;
+
+        const { news, side, can, part } = one.way.now(volumes, mood);
+        say(one.quote, VOICES[one.key][state.ended ? 'again' : 'first']);
+        say(one.news, news);
+        show(one.bar, part !== undefined);
+        if (part !== undefined) one.bar.firstElementChild.style.transform = `scaleX(${part.toFixed(3)})`;
+
+        if (one.button) {
+            say(one.button.lastElementChild, side);
+            one.button.disabled = !can;
+        }
+
+        if (one.way.pick) {
+            [...one.way.pick.options].forEach((option, tier) => { option.hidden = option.disabled = !known(state, tier); });
+            if (document.activeElement !== one.way.pick) one.way.pick.value = state.help.favour;
+        }
+    }
+
+    const { hidden } = state.help, spot = hidden && stands(state, 'archivist') && known(state, hidden.tier) ? tiers[hidden.tier].shelf : null;
+
+    if (!spot) lost.remove();
+    else if (lost.parentElement !== spot || lost.dataset.place !== String(hidden.place)) {
+        lost.dataset.place = hidden.place;
+        lost.style.setProperty('--place', hidden.place);
+        spot.append(lost);
+    }
+}
+
 function drawBook(volumes) {
     if (open === null || open >= volumes) open = volumes - 1;
 
@@ -204,7 +355,7 @@ function drawBook(volumes) {
     if (said.get($('volume-text')) !== key) {
         said.set($('volume-text'), key);
 
-        if (!one) $('volume-text').innerHTML = '<p>Volumes open as your Knowledge grows. Each one you read makes every guardian a tenth faster, for good.</p>';
+        if (!one) $('volume-text').innerHTML = '<p>Volumes open as your Knowledge grows. Each one you read makes the whole Archive a tenth faster, for good.</p>';
         else if (!one.blank) $('volume-text').replaceChildren(Object.assign(document.createElement('p'), { textContent: one.text }));
         else if (!state.ended) $('volume-text').innerHTML = '<p>The pages are empty. It is heavier than the others.</p>';
         else $('volume-text').innerHTML = `${tally(state.ended)}<p>${state.ended === 1 ? 'There is a mark on the first page. It was not there before.' : 'Somebody has been keeping count.'}</p>`;
@@ -214,35 +365,37 @@ function drawBook(volumes) {
 }
 
 function drawSagacity(now) {
-    const volumes = volumesRead(state.everMost), mood = moodAt(state, now), all = shared(state, volumes);
+    const volumes = volumesRead(state.everMost), mood = moodAt(state, now), all = shared(state, volumes), shut = doorShut(state);
 
     say($('knowledge'), number(state.knowledge));
 
     const rate = output(state, 0, all, mood);
-    say($('rate'), rate.gt(0) ? `${number(rate, 1)} a second` : 'Recruit Resource to begin');
+    say($('rate'), rate.gt(0) ? `${number(rate, 1)} a second` : 'Add a Stray Page to begin');
 
     tiers.forEach((one, tier) => {
         const here = known(state, tier);
         show(one.row, here);
         if (!here) return;
 
-        const guardian = state.guardians[tier], cost = priceOf(state, tier), on = guardian.bought % SHELF, room = SHELF - on;
-        const can = Math.min(room, Math.floor(state.knowledge.div(cost).min(room).toNumber())), count = Math.max(1, can);
+        const work = state.works[tier], cost = priceOf(state, tier), on = work.bought % SHELF, room = SHELF - on;
+        const can = shut ? 0 : Math.min(room, Math.floor(state.knowledge.div(cost).min(room).toNumber())), count = Math.max(1, can);
 
-        const done = guardian.bought > 0 && on === 0;
+        const done = work.bought > 0 && on === 0;
         one.books.forEach((book, i) => { book.className = done ? 'done' : i < on ? 'in' : i < on + can ? 'could' : ''; });
 
-        say(one.countEl, number(guardian.amount));
+        say(one.countEl, number(work.amount));
         say(one.multEl, `\u00d7${number(strength(state, tier, all, mood), 1)}`);
-        say(one.words, `Recruit ${count}`);
+        say(one.words, `Add ${count}`);
         say(one.cost, price(cost.times(count)));
         one.button.disabled = !can;
     });
 
     say($('study').children[1], price(studyPrice(state)));
-    $('study').disabled = state.knowledge.lt(studyPrice(state));
-    say($('study-note'), `Every guardian works 5% faster for each night. ${state.study ? `${state.study} so far.` : ''}`);
+    $('study').disabled = shut || state.knowledge.lt(studyPrice(state));
+    $('everyone').disabled = shut;
+    say($('study-note'), `The whole Archive works 5% faster for each night. ${state.study ? `${state.study} so far.` : ''}`);
 
+    drawSyntis(volumes, mood);
     drawBook(volumes);
 
     // The road out.
@@ -256,7 +409,7 @@ function drawSagacity(now) {
     else {
         const words = state.ended ? `Leave for Sentiment with ${number(gain)} Passion` : sure ? 'Yes, leave all this behind' : 'Take the road to Sentiment';
         say($('leave'), words);
-        say($('leave-note'), state.ended ? 'The shelves will be empty when you come back.' : 'The guardians, the shelves and your Knowledge stay behind and are gone. What you have read stays with you.');
+        say($('leave-note'), state.ended ? 'The shelves will be empty when you come back.' : 'The shelves and your Knowledge stay behind and are gone. What you have read stays with you, and so do the Syntis.');
     }
 }
 
@@ -266,7 +419,7 @@ function drawSentiment(now) {
     if ($('senti').dataset.mood !== mood.key) $('senti').dataset.mood = mood.key;
 
     say($('mood-name'), mood.name);
-    say($('mood-says'), strong ? { playful: 'Resource and the Medic work eight times as fast', curious: 'The middle three guardians work six times as fast', brave: 'The Warrior and the Leader work eight times as fast', tender: 'Leaving Sagacity brings three times as much Passion' }[mood.key] : mood.says);
+    say($('mood-says'), strong ? { playful: 'The lowest two shelves work eight times as fast', curious: 'The middle three shelves work six times as fast', brave: 'The highest two shelves work eight times as fast', tender: 'Leaving Sagacity brings three times as much Passion' }[mood.key] : mood.says);
 
     const left = Math.ceil(moodLeft(now));
     say($('mood-left'), held ? 'She is staying like this because you asked' : `Her mood changes in ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`);
@@ -332,6 +485,16 @@ function draw() {
         if (page !== 'sentiment') tell('Senti has something to say to you.');
     }
 
+    // Somebody new joins, and stands with you if there is room.
+    for (const one of SYNTIS.slice(metBefore)) {
+        if (!met(state, one.key)) break;
+
+        metBefore += 1;
+        if (state.help.beside.length < places(state)) call(state, one.key);
+
+        tell(`${one.name} would like to help you. \u201c${VOICES[one.key].first}\u201d`, 14000);
+    }
+
     readBefore = volumes;
     lettersBefore = read;
 }
@@ -339,9 +502,9 @@ function draw() {
 
 /* ---------------- controls ---------------- */
 
-const everyone = () => { buyEverything(state); draw(); };
+const everyone = () => { if (buyEverything(state)) touched(state); draw(); };
 
-$('study').addEventListener('click', () => { buyStudy(state); draw(); });
+$('study').addEventListener('click', () => { if (buyStudy(state)) touched(state); draw(); });
 $('everyone').addEventListener('click', everyone);
 $('deeper').addEventListener('click', () => { buyDeeper(state); draw(); });
 $('earlier').addEventListener('click', () => { open -= 1; draw(); });
@@ -376,7 +539,7 @@ window.addEventListener('keydown', (event) => {
     if (page !== 'sagacity') return;
 
     if (event.key === 'm' || event.key === 'M') everyone();
-    else if (/^[1-7]$/.test(event.key)) { fillShelf(state, event.key - 1); draw(); }
+    else if (/^[1-7]$/.test(event.key)) fill(event.key - 1);
 });
 
 $('auto').addEventListener('submit', (event) => event.preventDefault());

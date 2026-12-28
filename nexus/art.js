@@ -103,3 +103,41 @@ export function tally(times) {
     const rows = Math.max(1, Math.ceil(shown / 30));
     return `<svg class="tally" viewBox="0 0 280 ${rows * 34 + 4}" style="max-width:280px" role="img" aria-label="${times} ${times === 1 ? 'mark' : 'marks'}">${marks}</svg>`;
 }
+
+
+/* The seven Gnophian Syntis. All cut from the same cloth: a cloak, a face,
+   and whatever each of them never puts down. */
+const CLOAK = 'M40 45C24 45 17 66 11 108H69C63 66 56 45 40 45Z';
+
+const face = (skin, eyes = '<circle cx="35" cy="36" r="1.7"/><circle cx="45" cy="36" r="1.7"/>') => `<circle cx="40" cy="34" r="13" fill="${skin}"/><g fill="#2a2118">${eyes}</g>`;
+
+const FIGURES = {
+    resource: `<g fill="#8a5a2b"><rect x="50" y="42" width="24" height="17"/><rect x="54" y="25" width="18" height="17" fill="#d9b45b"/><rect x="50" y="59" width="26" height="20" fill="#a9713a"/></g>
+        <path d="M62 42V59M50 50H74M63 25V42M63 59V79" stroke="#f3ecd6" stroke-width="1.6"/><path d="${CLOAK}" fill="#c4813a"/>${face('#d9a777')}
+        <path d="M26 31C26 14 54 14 54 31L62 33H26Z" fill="#6d4420"/><path d="M36 41Q40 45 44 41" class="mouth"/><path d="M22 72L58 80" stroke="#6d4420" stroke-width="4"/>`,
+
+    medic: `<path d="${CLOAK}" fill="#ece3cb"/><path d="M29 62H51L55 108H25Z" fill="#8fcbb0"/>${face('#8d5b3c')}
+        <path d="M25 37C22 12 58 12 55 37C50 26 30 26 25 37ZM25 35L20 52L30 46Z" fill="#8fcbb0"/><path d="M36 41Q40 44 44 41" class="mouth"/>
+        <path d="M24 56L60 82" stroke="#7a5a34" stroke-width="3"/><rect x="52" y="78" width="19" height="16" rx="2" fill="#9a6f3e"/><path d="M61 91C55 86 58 81 65 81C66 87 65 90 61 91Z" fill="#cfe8b6"/>`,
+
+    archivist: `<path d="${CLOAK}" fill="#2f7d5b"/><path d="M40 47V108" stroke="#d9b45b" stroke-width="2"/><circle cx="40" cy="13" r="8" fill="#e6e2d8"/><path d="M26 36C24 16 56 16 54 36C50 27 30 27 26 36Z" fill="#e6e2d8"/>${face('#f0cba6')}
+        <path d="M27 31C28 19 52 19 53 31C46 25 34 25 27 31Z" fill="#e6e2d8"/><g fill="none" stroke="#2a2118" stroke-width="1.6"><circle cx="34.5" cy="36" r="5"/><circle cx="45.5" cy="36" r="5"/></g>
+        <g fill="none" stroke="#e3b557" stroke-width="2.4"><circle cx="18" cy="76" r="6"/><path d="M16 82L13 96M19 82L20 98M13 92H9M20 94H24"/></g>`,
+
+    priestess: `<path d="M40 14C18 14 21 48 11 92C22 88 24 66 28 52H52C56 66 58 88 69 92C59 48 62 14 40 14Z" fill="#efe9fb"/><path d="${CLOAK}" fill="#a994d6"/><path d="M40 14C24 14 25 34 25 48H55C55 34 56 14 40 14Z" fill="#efe9fb"/>
+        ${face('#c98f66', '<path d="M31 36Q35 40 38 36M42 36Q45 40 49 36" fill="none" stroke="#2a2118" stroke-width="1.7"/>')}<path d="M26 34C27 18 53 18 54 34C48 25 32 25 26 34Z" fill="#efe9fb"/>
+        <rect x="36.5" y="72" width="7" height="17" fill="#fff6df"/><path d="M40 71C35 66 39 63 40 58C43 63 45 67 40 71Z" fill="#ffb84d"/><path d="M27 86Q40 96 53 86" stroke="#c98f66" stroke-width="6" fill="none"/>`,
+
+    law: `<path d="${CLOAK}" fill="#47627a"/>${face('#e3b48c')}<path d="M27 38C27 74 40 80 40 80C40 80 53 74 53 38C49 46 31 46 27 38Z" fill="#dcdcd6"/><path d="M35 45H45" class="mouth"/>
+        <path d="M20 21L40 13L60 21L40 28Z" fill="#26384a"/><path d="M29 24V31C35 28 45 28 51 31V24" fill="#26384a"/><path d="M57 21V35" stroke="#e3b557" stroke-width="2"/>
+        <rect x="50" y="74" width="21" height="27" fill="#f3ecd6"/><path d="M54 81H67M54 87H67M54 93H62" stroke="#47627a" stroke-width="1.8"/>`,
+
+    warrior: `<path d="${CLOAK}" fill="#9c4434"/>${face('#a56e49')}<path d="M25 40C23 15 57 15 55 40H48V31H32V40Z" fill="#b9c0c4"/><path d="M39 31H41V42H39Z" fill="#b9c0c4"/>
+        <path d="M40 19C34 4 52 -2 62 12C52 8 46 12 42 19Z" fill="#e2604a"/><path d="M8 58H38V78C38 92 23 99 23 99C23 99 8 92 8 78Z" fill="#c9ced1"/><path d="M23 58V99M8 74H38" stroke="#9c4434" stroke-width="3"/>`,
+
+    leader: `<path d="M40 43C20 43 13 66 6 108H74C67 66 60 43 40 43Z" fill="#d4a63a"/><path d="M40 52L30 108H50Z" fill="#7d3b2b"/><path d="M22 58L27 34L40 52L53 34L58 58L40 66Z" fill="#b5842a"/>${face('#6f452c')}
+        <path d="M26 33C25 14 55 14 54 33C51 24 45 25 40 25C35 25 29 24 26 33Z" fill="#1f1a17"/><path d="M36 41Q40 43 44 41" class="mouth"/>
+        <path d="M68 28V108" stroke="#5b3b1c" stroke-width="3.4"/><path d="M61 14H75L77 28H59Z" fill="#ffe9a8" stroke="#5b3b1c" stroke-width="2"/>`,
+};
+
+export const figure = (key) => `<svg viewBox="0 -2 82 112" aria-hidden="true">${FIGURES[key]}</svg>`;

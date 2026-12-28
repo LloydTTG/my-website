@@ -6,7 +6,7 @@
    ============================================================ */
 
 import Big from './big.js';
-import { fresh, GUARDIANS, KEEPSAKES, MOODS } from './game.js';
+import { fresh, HELP, KEEPSAKES, met, MOODS, places, SHELF, SYNTIS, WORKS } from './game.js';
 
 const KEY = 'nexus-save', SPARE = 'nexus-save-before', UNREAD = 'nexus-save-unread';
 
@@ -39,9 +39,12 @@ export function unpack(text, now = Date.now()) {
 
     for (const key of ['study', 'deeper', 'ended']) state[key] = count(raw[key]);
 
-    state.guardians = GUARDIANS.map((_, tier) => ({
-        amount: amount(raw.guardians?.[tier]?.amount, new Big(0)),
-        bought: count(raw.guardians?.[tier]?.bought),
+    // Saves from before the Archive had shelves of its own say "guardians".
+    const works = raw.works ?? raw.guardians;
+
+    state.works = WORKS.map((_, tier) => ({
+        amount: amount(works?.[tier]?.amount, new Big(0)),
+        bought: count(works?.[tier]?.bought),
     }));
 
     state.keepsakes = KEEPSAKES.map((one) => one.key).filter((key) => Array.isArray(raw.keepsakes) && raw.keepsakes.includes(key));
@@ -57,7 +60,31 @@ export function unpack(text, now = Date.now()) {
 
     if (state.everMost.lt(state.most)) state.everMost = state.most;
 
+    readHelp(state, raw.help);
+
     return state;
+}
+
+/* The Syntis: who stands with you, and what each was in the middle of. */
+function readHelp(state, raw) {
+    if (!raw || typeof raw !== 'object') return;
+
+    const { help } = state, most = (value, limit) => Number.isFinite(value) ? Math.min(limit, Math.max(0, value)) : 0;
+
+    if (Array.isArray(raw.beside)) help.beside = SYNTIS.map((one) => one.key).filter((key) => key !== 'leader' && raw.beside.includes(key) && met(state, key)).slice(0, places(state));
+
+    help.parcels = Math.floor(most(raw.parcels, HELP.parcelMost));
+    help.walked = most(raw.walked, HELP.parcelEvery);
+    help.rest = most(raw.rest, 1e9);
+    help.wait = Number.isFinite(raw.wait) ? most(raw.wait, HELP.hideFor) : help.wait;
+    help.found = most(raw.found, HELP.foundFor);
+    help.offered = most(raw.offered, 1e6);
+    help.favour = Math.floor(most(raw.favour, WORKS.length - 1));
+    help.door = most(raw.door, HELP.doorFor);
+    help.held = Math.floor(most(raw.held, HELP.doorMost));
+
+    const { tier, place } = raw.hidden ?? {};
+    if (WORKS[tier] && Number.isInteger(place) && place >= 0 && place < SHELF) help.hidden = { tier, place };
 }
 
 export const pack = (state) => JSON.stringify(state);

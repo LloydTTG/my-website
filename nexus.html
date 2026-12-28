@@ -26,18 +26,27 @@
 
 <!-- ======================== Sagacity ======================== -->
 <main class="page sagacity" id="sagacity">
-    <section class="sum" aria-label="Knowledge">
-        <p class="big"><b id="knowledge">10</b> Knowledge</p>
-        <p class="rate" id="rate">Recruit Resource to begin</p>
-    </section>
+    <div class="top">
+        <section class="sum" aria-label="Knowledge">
+            <p class="big"><b id="knowledge">10</b> Knowledge</p>
+            <p class="rate" id="rate">Add a Stray Page to begin</p>
+        </section>
 
-    <section class="hall" aria-label="Guardians">
+        <section class="syntis" id="syntis" aria-label="The Gnophian Syntis" hidden>
+            <div class="line" id="line"></div>
+            <p class="soft" id="line-note"></p>
+        </section>
+    </div>
+
+    <section class="helpers" id="helpers" aria-label="Who is standing with you" hidden></section>
+
+    <section class="hall" aria-label="The shelves">
         <ol class="tiers" id="tiers"></ol>
 
         <div class="desk">
             <button type="button" class="act" id="study"><span>Read late into the night</span> <b></b></button>
             <p id="study-note"></p>
-            <button type="button" class="act all" id="everyone"><span>Recruit everyone you can</span> <kbd>M</kbd></button>
+            <button type="button" class="act all" id="everyone"><span>Fill what you can</span> <kbd>M</kbd></button>
         </div>
     </section>
 
@@ -120,7 +129,7 @@
         <label><input type="radio" name="numbers" value="letters"> 1.23 B</label>
     </fieldset>
 
-    <label class="switch" id="hired-row" hidden><input type="checkbox" id="hired"> Let keepsakes recruit for you</label>
+    <label class="switch" id="hired-row" hidden><input type="checkbox" id="hired"> Let keepsakes fill shelves for you</label>
 
     <h3>Backup code</h3>
     <p>Your game lives in this browser. Copy the code to keep it safe or to carry on somewhere else.</p>

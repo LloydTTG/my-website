@@ -4,10 +4,10 @@ An idle game on one page, `nexus.html`. There is no build step.
 
 | What | Where |
 | --- | --- |
-| Prices, speeds, moods, keepsakes, where each road opens | `game.js` |
-| Volumes in the Archive and what Senti says | `story.js` |
+| Prices, speeds, the Syntis, moods, keepsakes, where each road opens | `game.js` |
+| Volumes in the Archive, and what the Syntis and Senti say | `story.js` |
 | Colours and layout | `style.css` |
-| The map, Senti and the keepsake drawings | `art.js` |
+| Drawings of the map, the Syntis, Senti and the keepsakes | `art.js` |
 | Saving and backup codes | `save.js` |
 
 Changing a price or a speed changes how long the whole game takes, so
