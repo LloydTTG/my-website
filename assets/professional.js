@@ -1,5 +1,5 @@
 /* ============================================================
-   index.html — the professional page.
+   portfolio.html — everything below the chip.
 
    Reads: profile, projects, skills, experience, education,
           academics, milestones, contact_links.
@@ -12,7 +12,7 @@ function renderHero(result) {
     const name = row.display_name || FALLBACK.name;
 
     applyIdentity(name);
-    document.title = 'Work';
+    document.title = 'Portfolio';
 
     /* The surname carries the only italic accent on the page, so the
        name has to be split rather than dropped in whole. */
@@ -474,6 +474,11 @@ async function loadProfessional() {
        and true rather than long and mostly headings. Sections that
        failed are left alone: an error still needs saying. */
     collapseIfEmpty('work', projects);
+    // With no projects to land on, the chip's "Selected work" links lead
+    // to the first section below it instead of to nothing.
+    if (isEmpty(projects)) {
+        document.querySelectorAll('#hero a[href="#work"]').forEach((link) => { link.href = '#sec-hero'; });
+    }
     collapseIfEmpty('toolkit', skills);
     collapseIfEmpty('experience', experience);
 

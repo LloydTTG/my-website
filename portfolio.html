@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio</title>
+<meta name="description" content="Engineering student. Projects, experience and education.">
+<meta name="claude:search" content="A scrolling website hero for an electrical engineering portfolio. A 3D model of a CMOS inverter chip layout sits on a yellow ground, lifts apart layer by layer as the visitor scrolls, then closes up again. Also called an exploded view or a scroll story.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+/* The ground is the yellow light of a photolithography bay, where chips are printed. */
+:root { color-scheme: light; --bay: #f4bd19; --ink: #1d1a12; --soft: #4a3f1c; --paper: #fffaf0; }
+
+/* site.css dresses the sections further down. Everything for the chip is
+   kept inside #hero, because both use names such as .hero and .tags.
+   hero.js fades layers into the body colour, so the body stays yellow. */
+body { padding-top: 0; background: var(--bay); }
+#hero { color: var(--ink); font: 400 17px/1.5 "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif; }
+#hero * { min-width: 0; }
+#hero :is(h1, h2, p) { margin: 0; }
+#hero :is(h1, h2) { font-family: inherit; color: inherit; }
+#hero :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 0; }
+
+.site { color-scheme: dark; background: var(--bg); color: var(--text); }
+</style>
+
+<!-- Drops the curtain before first paint, as on the other pages. -->
+<script>document.documentElement.classList.add('nav-in');</script>
+</head>
+<body>
+
+<div class="curtain" aria-hidden="true">
+    <div class="curtain__sheet"></div>
+    <div class="curtain__label">
+        <span class="curtain__mask"><span class="curtain__name" id="curtain-name">Portfolio</span></span>
+        <span class="curtain__bar"></span>
+    </div>
+</div>
+
+<style>
+#hero { position: relative; height: 640vh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.stage canvas:active { cursor: grabbing; }
+.still { position: absolute; right: 0; top: 0; width: 62%; height: 100%; object-fit: contain; }
+
+.bar { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; justify-content: space-between; gap: 24px; padding: 22px clamp(20px, 4vw, 56px); }
+.bar a { text-decoration: none; font-weight: 500; padding: 6px 0; }
+.bar a:hover, .bar a[aria-current] { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.bar nav { display: flex; gap: clamp(16px, 2.4vw, 32px); }
+
+.copy { position: absolute; z-index: 2; left: clamp(20px, 4vw, 56px); bottom: clamp(32px, 9vh, 88px); width: min(35%, 480px); transition: opacity .3s, visibility .3s; }
+.copy:not(.on) { opacity: 0; visibility: hidden; }
+#hero .copy h1 { font-size: clamp(52px, 6.6vw, 104px); line-height: .86; letter-spacing: -.045em; font-weight: 700; margin: 0 0 .2em -.05em; }
+#hero .copy h2 { font-size: clamp(30px, 3.6vw, 52px); line-height: 1; letter-spacing: -.03em; font-weight: 700; }
+#hero .copy p { margin-top: 18px; max-width: 40ch; }
+#hero .copy .lead { font-size: clamp(18px, 1.6vw, 22px); line-height: 1.35; font-weight: 500; }
+#hero .copy .note { color: var(--soft); font-size: 16px; }
+.acts { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin-top: 28px; }
+.acts a { font-weight: 700; padding: 12px 0; text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.acts a:first-child { background: var(--ink); color: var(--paper); padding: 12px 20px; text-decoration: none; }
+.acts a:first-child:hover { background: #000; }
+
+#tags { position: absolute; inset: 0; z-index: 1; pointer-events: none; transition: opacity .25s; }
+#tags span { position: absolute; left: 0; top: 0; white-space: nowrap; font-weight: 500; font-size: 15px; line-height: 20px; color: var(--soft); }
+#tags span::before { content: ""; position: absolute; right: calc(100% + 6px); top: 9px; width: var(--line, 20px); height: 1.5px; background: currentColor; }
+#tags span.on { color: var(--ink); font-weight: 700; }
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+    .copy { right: 20px; width: auto; bottom: 28px; }
+    #hero .copy p { margin-top: 12px; }
+    .acts { margin-top: 18px; }
+    .still { width: 100%; height: 56%; top: 8%; }
+    .bar { padding-top: 14px; }
+}
+
+/* Reduced motion, no WebGL or a failed download: a still image and the opening words, no scroll story. */
+.flat #hero { height: auto; }
+.flat .stage { position: relative; min-height: 100vh; height: auto; }
+.flat .stage canvas, .flat #tags, .flat .cue, .flat .copy:not(:first-of-type) { display: none; }
+</style>
+
+<main>
+<div id="hero">
+    <div class="stage" id="stage">
+        <header class="bar">
+            <a href="index.html" data-page="Home">Randy Ngui</a>
+            <nav aria-label="Primary"><a href="portfolio.html" data-page="Portfolio" aria-current="page">Portfolio</a><a href="personal.html" data-page="Personal">Personal</a><a href="contact.html" data-page="Contact">Contact</a></nav>
+        </header>
+
+        <section class="copy on">
+            <h1>Portfolio</h1>
+            <p class="lead">Electrical engineering student working towards analogue IC design.</p>
+            <p class="note">This is my first CMOS inverter layout, on SkyWater 130&nbsp;nm. <span class="cue">Scroll to take it apart.</span></p>
+            <div class="acts"><a href="#work">Selected work</a><a href="contact.html" data-page="Contact">Get in touch</a></div>
+        </section>
+        <section class="copy">
+            <h2>It starts as silicon</h2>
+            <p>The wafer is p-type. The PMOS needs n-type silicon beneath it, so its half of the layout sits in an n-well.</p>
+        </section>
+        <section class="copy">
+            <h2>Two transistors</h2>
+            <p>Doped silicon forms each source and drain. The PMOS is 2&nbsp;µm wide and the NMOS is 1&nbsp;µm, because holes move more slowly than electrons. The rings tie down the well and the substrate.</p>
+        </section>
+        <section class="copy">
+            <h2>Gates, 0.15&nbsp;µm long</h2>
+            <p>A strip of polysilicon crosses each transistor. The voltage on it decides whether current can flow underneath.</p>
+        </section>
+        <section class="copy">
+            <h2>Contacts and local wiring</h2>
+            <p>Fifty small plugs reach down to the silicon and the gates. A thin layer above them makes the first connections, including the supply and ground.</p>
+        </section>
+        <section class="copy">
+            <h2>Metal joins it up</h2>
+            <p>The input reaches both gates and the output reaches both drains. Put a low in and a high comes out.</p>
+        </section>
+        <section class="copy">
+            <h2>Back together</h2>
+            <p>Drawn in Magic, then checked against the schematic. The oxide between the layers is left out here so that you can see inside.</p>
+            <div class="acts"><a href="#work">Selected work</a></div>
+        </section>
+
+        <div id="tags" aria-hidden="true"></div>
+    </div>
+</div>
+
+<div class="page site">
+
+    <!-- ============================ HERO ============================ -->
+    <section class="wrap hero" id="sec-hero">
+        <div data-skeleton class="skel-stack">
+            <div class="skel skel-line skel-line--sm"></div>
+            <div class="skel skel-line skel-line--lg" style="height:4.5rem"></div>
+            <div class="skel skel-line" style="width:35%"></div>
+        </div>
+
+        <div data-content hidden class="hero__grid">
+            <div class="hero__main">
+                <p class="hero__eyebrow">
+                    <span class="dot" id="hero-dot"></span>
+                    <span class="label label--bright" id="hero-status"></span>
+                    <span class="label" id="hero-location" hidden></span>
+                </p>
+
+                <h2 class="display hero__name" id="hero-name">Randy Ngui</h2>
+                <p class="hero__role" id="hero-role" hidden></p>
+                <p class="lede" id="hero-intro" hidden></p>
+
+                <div class="hero__actions">
+                    <a class="btn" href="#work">Selected work <span class="btn__arrow" aria-hidden="true">&rarr;</span></a>
+                    <a class="btn" href="contact.html" data-page="Contact">Get in touch</a>
+                    <a class="btn" id="hero-resume" hidden rel="noopener">Résumé</a>
+                </div>
+            </div>
+
+            <!-- Portrait and the social row read as one block: the
+                 buttons sit directly under the photo and share its
+                 width, so the column has a single edge down both sides. -->
+            <aside class="hero__aside">
+                <figure class="hero__portrait" id="hero-portrait" hidden>
+                    <img id="hero-photo" alt="" loading="eager" decoding="async">
+                </figure>
+
+                <div id="sec-socials">
+                    <div data-skeleton class="socials">
+                        <span class="skel social social--skel"></span>
+                        <span class="skel social social--skel"></span>
+                        <span class="skel social social--skel"></span>
+                    </div>
+                    <div data-content hidden class="socials" id="social-row"></div>
+                    <div data-empty hidden></div>
+                    <div data-error hidden></div>
+                </div>
+            </aside>
+        </div>
+
+        <div data-error hidden class="state-error"></div>
+    </section>
+
+    <!-- ============================ STATS ============================ -->
+    <section class="wrap" id="sec-stats">
+        <div data-skeleton class="skel skel-line" style="height:5rem"></div>
+        <div data-content hidden class="stats" id="stat-strip"></div>
+        <div data-empty hidden></div>
+        <div data-error hidden></div>
+    </section>
+
+    <!-- ============================ WORK ============================ -->
+    <section class="wrap section" id="work">
+        <div class="section-head">
+            <div class="section-head__top"><p class="label label--accent" data-section-label="Work">01 / Work</p></div>
+            <h2 class="h2">Things I have built</h2>
+            <p class="section-head__note">Coursework, side projects and the odd thing soldered together at 2am. Each one links out to a repository or a writeup.</p>
+        </div>
+
+        <div id="sec-projects">
+            <div data-skeleton class="projects">
+                <div class="project"><div class="skel skel-block" style="width:100%"></div></div>
+                <div class="project"><div class="skel skel-block" style="width:100%"></div></div>
+            </div>
+            <div data-content hidden class="projects" id="project-grid"></div>
+            <div data-empty hidden class="state-empty">No projects published yet.</div>
+            <div data-error hidden class="state-error"></div>
+        </div>
+    </section>
+
+    <!-- =========================== SKILLS =========================== -->
+    <section class="wrap section" id="toolkit">
+        <div class="section-head">
+            <div class="section-head__top"><p class="label label--accent" data-section-label="Toolkit">02 / Toolkit</p></div>
+            <h2 class="h2">What I work with</h2>
+        </div>
+
+        <div id="sec-skills">
+            <div data-skeleton class="skel skel-block"></div>
+            <div data-content hidden class="skills" id="skill-grid"></div>
+            <div data-empty hidden class="state-empty">Nothing listed yet.</div>
+            <div data-error hidden class="state-error"></div>
+        </div>
+    </section>
+
+    <!-- ========================= EXPERIENCE ========================= -->
+    <section class="wrap section" id="experience">
+        <div class="section-head">
+            <div class="section-head__top"><p class="label label--accent" data-section-label="Experience">03 / Experience</p></div>
+            <h2 class="h2">Where I have been</h2>
+        </div>
+
+        <div id="sec-experience">
+            <div data-skeleton class="skel-stack">
+                <div class="skel skel-line"></div>
+                <div class="skel skel-line" style="width:70%"></div>
+                <div class="skel skel-line" style="width:85%"></div>
+            </div>
+            <div data-content hidden class="entries" id="experience-list"></div>
+            <div data-empty hidden class="state-empty">Nothing recorded yet.</div>
+            <div data-error hidden class="state-error"></div>
+        </div>
+    </section>
+
+    <!-- ========================== EDUCATION ========================== -->
+    <section class="wrap section" id="education">
+        <div class="section-head">
+            <div class="section-head__top"><p class="label label--accent" data-section-label="Education">04 / Education</p></div>
+            <h2 class="h2">Studying</h2>
+        </div>
+
+        <div class="grid-split education__head" id="education-head">
+            <!-- The running score sits beside the history rather than
+                 inside it: one is a number, the other is a list. -->
+            <div class="panel" id="sec-academics">
+                <div data-skeleton class="skel-stack">
+                    <div class="skel skel-line skel-line--sm"></div>
+                    <div class="skel skel-line skel-line--lg"></div>
+                </div>
+
+                <div data-content hidden class="score">
+                    <p class="label">Current standing</p>
+                    <div class="score__row">
+                        <span>
+                            <span class="score__value num" id="score-value"></span><span class="score__unit" id="score-unit"></span>
+                        </span>
+                        <span class="label" id="score-updated"></span>
+                    </div>
+                    <div class="score__track"><span class="score__fill" id="score-fill"></span></div>
+                    <p class="prose score__degree" id="score-degree"></p>
+                </div>
+
+                <div data-empty hidden class="state-empty">No score recorded.</div>
+                <div data-error hidden class="state-error"></div>
+            </div>
+
+            <div class="panel--bare" id="sec-milestones">
+                <div data-skeleton class="skel-stack">
+                    <div class="skel skel-line"></div>
+                    <div class="skel skel-line" style="width:60%"></div>
+                </div>
+                <div data-content hidden>
+                    <p class="label subsection__label">Recognition</p>
+                    <ul class="bullets" id="milestone-list"></ul>
+                </div>
+                <div data-empty hidden class="state-empty">Nothing logged yet.</div>
+                <div data-error hidden class="state-error"></div>
+            </div>
+        </div>
+
+        <div id="sec-education">
+            <div data-skeleton class="skel-stack">
+                <div class="skel skel-line"></div>
+                <div class="skel skel-line" style="width:70%"></div>
+            </div>
+            <div data-content hidden class="entries" id="education-list"></div>
+            <div data-empty hidden class="state-empty">No institutions listed yet.</div>
+            <div data-error hidden class="state-error"></div>
+        </div>
+    </section>
+
+    <!-- ============================= CTA ============================= -->
+    <section class="wrap outro">
+        <hr class="rule outro__rule">
+        <h2 class="h2 outro__title">Got something you want built?</h2>
+        <div class="hero__actions">
+            <a class="btn btn--solid" href="contact.html" data-page="Contact">
+                Contact <span class="btn__arrow" aria-hidden="true">&rarr;</span>
+            </a>
+            <a class="btn" href="personal.html" data-page="Personal">See the personal side</a>
+        </div>
+    </section>
+
+</div>
+</main>
+
+<footer class="foot site">
+    <div class="wrap foot__inner">
+        <p class="label">&copy; <span data-year></span> <span data-identity>Randy Ngui</span></p>
+        <div class="foot__links">
+            <a class="nav__link" href="portfolio.html" data-page="Portfolio">Portfolio</a>
+            <a class="nav__link" href="personal.html" data-page="Personal">Personal</a>
+            <a class="nav__link" href="contact.html"  data-page="Contact">Contact</a>
+        </div>
+    </div>
+</footer>
+
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="island/hero.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/core.js"></script>
+<script src="assets/professional.js"></script>
+</body>
+</html>
