@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus</title>
+<meta name="description" content="A small idle game about seven nations, seven gods, and an archive that is never full.">
+<meta name="theme-color" content="#0f2b23">
+<link rel="icon" href="island/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="nexus/style.css">
+</head>
+
+<body data-nation="sagacity">
+
+<header class="bar">
+    <a class="out" href="index.html">Back to the island</a>
+    <nav class="nations" aria-label="Nations">
+        <button type="button" data-go="map">Map</button>
+        <button type="button" data-go="sagacity">Sagacity</button>
+        <button type="button" data-go="sentiment" hidden>Sentiment</button>
+    </nav>
+    <button type="button" class="keep" id="open-settings">Save and settings</button>
+</header>
+
+<p class="news" id="news" role="status" hidden></p>
+
+<!-- ======================== Sagacity ======================== -->
+<main class="page sagacity" id="sagacity">
+    <section class="sum" aria-label="Knowledge">
+        <p class="big"><b id="knowledge">10</b> Knowledge</p>
+        <p class="rate" id="rate">Recruit Resource to begin</p>
+    </section>
+
+    <section class="hall" aria-label="Guardians">
+        <ol class="tiers" id="tiers"></ol>
+
+        <div class="desk">
+            <button type="button" class="act" id="study"><span>Read late into the night</span> <b></b></button>
+            <p id="study-note"></p>
+            <button type="button" class="act all" id="everyone"><span>Recruit everyone you can</span> <kbd>M</kbd></button>
+        </div>
+    </section>
+
+    <aside class="book" aria-label="The Archive">
+        <p class="which" id="which"></p>
+        <h2 id="volume-title"></h2>
+        <div id="volume-text"></div>
+        <div class="turn">
+            <button type="button" id="earlier">Earlier</button>
+            <button type="button" id="later">Later</button>
+        </div>
+        <p class="next" id="next-volume"></p>
+    </aside>
+
+    <section class="road" id="road">
+        <div class="path" id="path" role="progressbar" aria-label="The road to Sentiment" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        <p id="road-note"></p>
+        <div class="set-out" id="set-out" hidden>
+            <button type="button" class="act" id="leave"></button>
+            <p id="leave-note"></p>
+        </div>
+    </section>
+</main>
+
+<!-- ======================== Sentiment ======================== -->
+<main class="page sentiment" id="sentiment" hidden>
+    <section class="her">
+        <div id="portrait"></div>
+        <div class="mood">
+            <h2 id="mood-name"></h2>
+            <p id="mood-says"></p>
+            <p class="soft" id="mood-left"></p>
+            <div class="ask" id="ask" hidden></div>
+        </div>
+    </section>
+
+    <section class="sum" aria-label="Passion">
+        <p class="big"><b id="passion">0</b> Passion</p>
+        <p class="rate" id="passion-note"></p>
+    </section>
+
+    <section class="letters" aria-label="What Senti says">
+        <p id="letter"></p>
+        <div class="turn">
+            <button type="button" id="letter-earlier">Earlier</button>
+            <button type="button" id="letter-later">Later</button>
+        </div>
+    </section>
+
+    <section class="gifts" aria-label="Keepsakes">
+        <h2>Things she gives you</h2>
+        <ul id="keepsakes"></ul>
+        <button type="button" class="act" id="deeper"><span>Feel it more deeply</span> <b></b></button>
+        <p class="soft" id="deeper-note"></p>
+        <form class="auto" id="auto" hidden>
+            <label for="auto-at">Set out by yourself when leaving would bring this much Passion</label>
+            <input id="auto-at" inputmode="text" autocomplete="off" placeholder="Off">
+        </form>
+    </section>
+
+    <section class="road" aria-label="The road to the twins">
+        <div class="path" id="twin-path" role="progressbar" aria-label="The road to Radiance and Tenebrosity" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+        <p id="twin-note"></p>
+    </section>
+</main>
+
+<!-- =========================== Map =========================== -->
+<main class="page map" id="map" hidden>
+    <svg id="chart" aria-label="The seven nations around the Nexus"></svg>
+    <p id="map-note"></p>
+</main>
+
+<dialog id="settings" aria-labelledby="settings-title">
+    <h2 id="settings-title">Save and settings</h2>
+    <p id="saved"></p>
+
+    <fieldset>
+        <legend>Large numbers</legend>
+        <label><input type="radio" name="numbers" value="powers"> 1.23e9</label>
+        <label><input type="radio" name="numbers" value="letters"> 1.23 B</label>
+    </fieldset>
+
+    <label class="switch" id="hired-row" hidden><input type="checkbox" id="hired"> Let keepsakes recruit for you</label>
+
+    <h3>Backup code</h3>
+    <p>Your game lives in this browser. Copy the code to keep it safe or to carry on somewhere else.</p>
+    <textarea id="code" rows="3" spellcheck="false" aria-label="Backup code"></textarea>
+    <div class="row">
+        <button type="button" id="copy">Copy my code</button>
+        <button type="button" id="bring">Load the code above</button>
+    </div>
+    <p id="code-note" role="status"></p>
+
+    <div class="row end">
+        <button type="button" id="over">Start over</button>
+        <button type="button" id="close-settings">Done</button>
+    </div>
+</dialog>
+
+<dialog id="elsewhere" aria-labelledby="elsewhere-title">
+    <h2 id="elsewhere-title">The game is open in another tab</h2>
+    <p>This one has stopped, so that the two do not save over each other.</p>
+    <div class="row end"><button type="button" id="here">Play here instead</button></div>
+</dialog>
+
+<noscript><p class="news">Nexus needs JavaScript to run.</p></noscript>
+<script type="module" src="nexus/main.js"></script>
+</body>
+</html>

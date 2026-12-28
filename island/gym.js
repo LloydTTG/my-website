@@ -54,6 +54,23 @@ export function bestLifts(rows) {
     return best;
 }
 
+/* The other sets worth showing: lighter than the best, but for more
+   reps than anything heavier. 115 x 1, 110 x 4, 105 x 6 and so on. */
+export function repSets(rows, key, best) {
+    const sets = (rows ?? [])
+        .filter((row) => row?.lift === key)
+        .map((row) => ({ weight: Number(row.weight_kg), reps: Number(row.reps) }))
+        .filter(({ weight, reps }) => weight > 0 && Number.isInteger(reps) && reps > 0 && best && weight < best.weight)
+        .sort((a, b) => b.weight - a.weight || b.reps - a.reps);
+
+    let most = best?.reps ?? 1;
+    return sets.filter(({ reps }) => {
+        const more = reps > most;
+        most = Math.max(most, reps);
+        return more;
+    }).slice(0, 4);
+}
+
 export const kilos = (n) => String(Number(Number(n).toFixed(2)));
 
 export function liftDetail({ reps, achieved_on }) {

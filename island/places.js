@@ -35,6 +35,12 @@ export const byFrame = (side, y, on) => [
 export const PORTRAIT = window.innerWidth < window.innerHeight;
 
 
+/* The ringed planet, seen from the seat across the island. Degrees round
+   from north and up from the horizon, and its size in the sky. It is the
+   door to the game, so its diamond hangs beside it. */
+export const PLANET = { round: PORTRAIT ? 179 : 182.5, up: PORTRAIT ? 4 : 5.8, size: 0.105, label: 'Nexus', href: 'nexus.html' };
+
+
 /* Level, open ground with a clear view, kept for later. `left` puts
    the name on the left of the diamond, where it has more room. */
 export const PLOTS = {

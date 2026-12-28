@@ -18,8 +18,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clamp, mix, smooth } from './maths.js';
-import { CHIP, GYM, PHONE, PLACES, PORTRAIT, QUALITY } from './places.js';
-import { DAY, flightAt, widen, zoomAt } from './flight.js';
+import { CHIP, GYM, PHONE, PLACES, PLANET, PORTRAIT, QUALITY } from './places.js';
+import { DAY, flightAt, SEAT, widen, zoomAt } from './flight.js';
 import { Glide, listen, STOPS } from './glide.js';
 import { buildIslets, buildLand, GRID, heightAt, heights } from './land.js';
 import { buildMushrooms, buildPlants } from './plants.js';
@@ -214,7 +214,20 @@ export async function startWorld({ stage, captions, stops, lifts, pad, layer, ve
         }
     }
 
-    const places = new Markers(layer, Object.entries(PLACES).filter(([, one]) => one.mark).map(([key, one]) => ({ key, label: one.label, quiet: true, left: one.left, at: new THREE.Vector3(...one.mark) })), (key) => travelTo(PLACES[key].go, PLACES[key]), 'Go to the');
+    // A point in the sky, a long way off in the direction given.
+    const skyward = (round, up) => {
+        const a = round * Math.PI / 180, b = up * Math.PI / 180;
+        return [SEAT[0] + Math.sin(a) * Math.cos(b) * 600, SEAT[1] + Math.sin(b) * 600, SEAT[2] - Math.cos(a) * Math.cos(b) * 600];
+    };
+    const planet = { label: PLANET.label, href: PLANET.href, mark: skyward(PLANET.round, PLANET.up) };
+
+    const signs = Object.entries(PLACES).filter(([, one]) => one.mark).map(([key, one]) => ({ key, label: one.label, quiet: true, left: one.left, at: new THREE.Vector3(...one.mark) }));
+    signs.push({ key: 'planet', label: PLANET.label, quiet: true, at: new THREE.Vector3(...skyward(PLANET.round + 6, PLANET.up - 3.6)) });
+
+    const places = new Markers(layer, signs, (key) => {
+        const one = key === 'planet' ? planet : PLACES[key];
+        travelTo(one.go, one);
+    }, 'Go to the');
 
     /* The show. One light leads and the ones before it dim, so there is
        a single thing to look at until the house lights come up. */
@@ -378,11 +391,11 @@ export async function startWorld({ stage, captions, stops, lifts, pad, layer, ve
 
         // The other world hangs over the island at first, and over the sea at the end.
         const late = p > 0.5 || p < -0.0305, dawn = p > -0.0305 ? 1 : 0;
-        const side = (late ? (PORTRAIT ? 179 : 182.5) : mix(-13, -19, dawn)) * Math.PI / 180, up = (late ? (PORTRAIT ? 4 : 5.8) : mix(17, 19, dawn)) * Math.PI / 180;
+        const side = (late ? PLANET.round : mix(-13, -19, dawn)) * Math.PI / 180, up = (late ? PLANET.up : mix(17, 19, dawn)) * Math.PI / 180;
         const wake = p > -0.0305 ? 1 : 0.03 * smooth(-0.7, -0.3, p) + 0.97 * smooth(-0.21, -0.10, p);
         u.wake.value = air.wake.value = wake;
         u.world.value.set(Math.sin(side) * Math.cos(up), Math.sin(up), -Math.cos(side) * Math.cos(up));
-        u.worldSize.value = late ? 0.105 : mix(0.12, 0.105, dawn);
+        u.worldSize.value = late ? PLANET.size : mix(0.12, 0.105, dawn);
 
         if (effects) {
             const { set, pass, bloom } = effects;

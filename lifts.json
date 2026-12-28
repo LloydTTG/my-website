@@ -1,3 +1,8 @@
 [
-    { "lift": "bench", "weight_kg": 115, "reps": null, "achieved_on": "2026-09" }
+    { "lift": "squat",    "weight_kg": 110, "reps": 4,    "achieved_on": "2026-09-01" },
+    { "lift": "bench",    "weight_kg": 115, "reps": 1,    "achieved_on": "2026-09" },
+    { "lift": "bench",    "weight_kg": 110, "reps": 4,    "achieved_on": null },
+    { "lift": "bench",    "weight_kg": 105, "reps": 6,    "achieved_on": "2026-09-21" },
+    { "lift": "bench",    "weight_kg": 100, "reps": 8,    "achieved_on": null },
+    { "lift": "deadlift", "weight_kg": 150, "reps": null, "achieved_on": null }
 ]

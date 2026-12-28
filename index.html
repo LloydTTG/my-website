@@ -163,6 +163,8 @@ html { overscroll-behavior: none; }
 
 /* Reduced motion, no WebGL or a failed download: a still, then plain sections. */
 .flat .stage { position: relative; height: auto; min-height: 100vh; padding: 62vh clamp(20px, 4vw, 56px) 60px; background: linear-gradient(rgba(10, 18, 56, 0) 34vh, #0a1238 74vh), url("island/world-still.webp") center top / max(100%, 143vh) auto no-repeat #0a1238; }
+/* The planet is the way into the game. Without it, a plain link will do. */
+:root:not(.flat) .flat-only { display: none; }
 .flat .stage canvas, .flat .shade, .flat .stops, .flat [data-walk], .flat .markers, .flat .card, .flat .room > p { display: none; }
 .flat .plain { display: grid; gap: 10px; margin: 16px 0 0; font-size: 20px; }
 .flat .plain div { display: flex; justify-content: space-between; gap: 20px; max-width: 360px; }
@@ -270,7 +272,7 @@ html { overscroll-behavior: none; }
         <section class="say high" data-from="0.965" data-to="1">
             <h2>Where to next?</h2>
             <p>Pick a place, or read on.</p>
-            <div class="go"><a href="portfolio.html">Portfolio</a><a href="personal.html">Personal</a><a href="contact.html">Contact</a></div>
+            <div class="go"><a href="portfolio.html">Portfolio</a><a href="personal.html">Personal</a><a href="contact.html">Contact</a><a href="nexus.html" class="flat-only">Nexus</a></div>
         </section>
 
         <ol class="stops" aria-label="Jump to a place">
@@ -296,6 +298,7 @@ html { overscroll-behavior: none; }
             <h2 id="card-name"></h2>
             <p class="lift" id="card-lift"></p>
             <p id="card-detail"></p>
+            <p class="sets" id="card-sets"></p>
             <p class="plates" id="card-plates"></p>
             <div class="go">
                 <button type="button" id="card-close">Back to the room</button>
@@ -353,7 +356,7 @@ async function readLifts() {
 
 async function begin() {
     const lifts = await readLifts();
-    const { STATIONS, bestLifts, kilos, liftDetail, platesFor } = await import('./island/gym.js');
+    const { STATIONS, bestLifts, kilos, liftDetail, platesFor, repSets } = await import('./island/gym.js');
     const best = bestLifts(lifts);
 
     for (const [key, lift] of Object.entries(best)) {
@@ -386,6 +389,10 @@ async function begin() {
         line.textContent = lift ? `${kilos(lift.weight)} kg` : 'Not logged yet';
         line.classList.toggle('none', !lift);
         part('detail').textContent = lift ? liftDetail(lift) : 'The bar stays empty until the first entry.';
+
+        const sets = repSets(lifts, key, lift);
+        part('sets').hidden = !sets.length;
+        part('sets').textContent = sets.length ? `Also ${sets.map((one) => `${kilos(one.weight)} kg × ${one.reps}`).join(', ')}` : '';
 
         // The same plates that are on the bar in front of you.
         const side = lift ? platesFor(lift.weight) : [];
