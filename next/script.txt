@@ -1,0 +1,550 @@
+NEXUS: EVERY WORD IN THE GAME
+
+This is the only file you need to change the writing. Open it in any text
+editor, change the words, save it, and refresh the page.
+
+  [square brackets]   start a part. Leave these names as they are.
+  You: Hello?         somebody speaking. The name before the colon is shown.
+  * look up           something that happens on screen. You can move these, or
+                      delete them, but the game only knows the ones used here.
+  (Oh no.)            brackets round a line make it a whisper. Only for looks.
+  |                   keeps the pieces of one thing apart. Leave them in place.
+  # a note            is ignored by the game.
+
+You can add or remove lines of speech freely. Blank lines are ignored.
+
+
+# ------------------------------------------------------------------
+# HOME
+# ------------------------------------------------------------------
+
+[waking]
+You: Mmh. I am only resting my eyes.
+You: One more page. Then dinner. Then bed.
+* look up
+You: ...
+You: Why is it dark?
+* window
+You: It was light a minute ago. I am sure that it was light a minute ago.
+* panic
+You: The exam. The exam is in the morning!
+You: Seven books, and I have read none of them. That is fine. People do this. People do this all the time.
+* shelf
+You: Right. Start anywhere. Just start.
+
+
+# What you think after each book: one line for each, in order.
+[thoughts]
+One down. It is not even that late.
+Somebody laughed downstairs. It sounded like a good joke.
+I should stretch my legs. After the next one.
+It got cold at some point.
+Which exam was it again? It does not matter. All of this will be on it.
+Last one. Then I will stop.
+That one was not there before. I would have noticed it.
+
+# The phone, after each book, until it is turned over.
+[phone]
+Dinner is on the stairs. Don’t stay up.
+Are you still coming on Saturday? Everybody is asking.
+Happy birthday! Call me when you’re up.
+It was fun. We saved you a seat anyway.
+Is this still your number?
+We can see your light on. Goodnight, then.
+
+[phone turned over]
+It buzzes against the desk, and stops.
+
+# What makes you read faster at home, in order.
+[reading at home]
+Leave dinner for later
+Clear some space
+Turn the phone over
+Another coffee
+
+# The seven books. The first line is the title. Each line after it is a page.
+# Every book has two drawings, so two pages work best.
+
+[book 1]
+How to Revise
+You forget most of a page within a day of reading it. Read it again tomorrow and it stays for a little longer. Read it a third time and it may stay for good. That is the whole trick. The rest of this book is encouragement. You have managed harder things on less sleep.
+Take a break every hour. Go outside. Speak to somebody, and not about this. The book will still be here when you come back. If you find that you have read the same line twice, stop for the night. If you find that you have read the same line twice, stop.
+
+[book 2]
+Cells and Other Small Rooms
+A cell is a small room with everything it needs. There is a store, an engine and a library, and a wall that knows who to let in. It can live alone for a while, but it was not built to. Leave one by itself and it will begin, quite calmly, to take itself apart.
+One becomes two, and two become four. Each of them is told when to stop. It is a quiet message, and most of them listen. This is how hands come to have fingers. Some millions of yours were replaced while you read this page. Nobody noticed, and that includes you.
+
+[book 3]
+Bridges, Mostly
+An arch stands up because every stone in it is falling against the next. There is no mortar in the oldest ones. There does not need to be. Take one stone away and all of the others remember how to fall. Most of the work is done by the parts that nobody looks at.
+The cables pull and the towers push. A bridge is only two places that have agreed to hold on to each other. Engineers load one until it complains, and a good bridge complains long before it fails. If nobody crosses, it is still a bridge. It is only much quieter.
+
+[book 4]
+Circuits for the Patient
+Close the switch, and current runs through R to fill C. It takes every path that it is offered, and most of all the easiest. People are not so different. It must come back to where it began. If it does not come back it is not a circuit. It is only a wire that left.
+A capacitor gives back what it kept, quickly at first and then less and less. After one RC there is 37% left. After five there is almost nothing, but it never quite says that it is empty. Always switch off before you reach inside. If you cannot remember, you did not.
+
+[book 5]
+Weather and Why
+The sea goes up as vapour, cools, and comes down as rain. None of it is ever new. You have met this rain before. Weather is what happens today, and climate is what you remember of it. Neither of them checks with you first, and neither will wait until you are ready.
+Air falls in towards a low, and turns as it goes. Snow is quiet because of the air between its flakes. A street can fill up in one night without waking anybody. To see the weather, look out of a window. It is surprising how often this step is left out.
+
+[book 6]
+Stars, Abridged
+Orion has never met himself. The stars in his belt are far apart, and only look like company from here. We name them after people so that there is somebody to look for. The light you see tonight set out before you were born. It did not know who it was for.
+A star spends its whole life holding itself up. It is very good at it, until the one afternoon when it is not. There are more of them than anybody could count in a lifetime. Several people have used one up finding that out. The rest of us went to bed.
+
+[book 7]
+The Heart, an Owner’s Manual
+Four rooms, with two ways in and two ways out. It is about the size of your fist. It started before you had a name, and has not had a day off since. It works harder when you run, when you are afraid, and when a certain person walks in. It cannot tell you which.
+It beats some hundred thousand times a day. You are given a great many, but the number is not printed anywhere. There is no need to listen to it. Most people only do so at night, when it is very quiet, and then they turn over and think about something else.
+
+[strange book]
+A book with no title
+You have read everything on this shelf. You did not see this one, because it was not here. It is late. It has been late for some time. You meant to look up, and there was always one more page. There is a chair somewhere, and a lamp that has been left on.
+You could close this now and go downstairs. There is still a plate, and somebody would hear you on the stairs, and come to see. You could. It would be quite easy. But you have read this far, and you have already begun to turn the
+
+
+# ------------------------------------------------------------------
+# SAGACITY
+# ------------------------------------------------------------------
+
+[arriving]
+* above
+You: Hello?
+You: This is not my room.
+You: All right. I fell asleep on the book. I am asleep, and this is about the exam.
+* turn
+You: Where does it stop? There is no ceiling. Who builds a library with no ceiling?
+You: Is anybody... there is a light down there.
+* terminal
+Terminal: Welcome to Sagacity, the nation of knowledge. Everything that is known is kept here.
+You: Everything?
+Terminal: Everything.
+You: Including whatever is on the exam?
+Terminal: Including that.
+You: Then I only have to find the right book. One book, and I will go home.
+Terminal: There are eleven million and six. Visitors may have three at a time.
+* lecterns
+
+
+# Somebody has been watching you read. He is the god of wisdom, but nobody
+# has said so. His name stays as ??? until [the last door].
+[the outlander]
+* dim
+???: You read quickly. That is not a fault. It only means that you will read some of it twice.
+You: Who is there?
+* appear
+???: A fair question, and you asked it before you ran. I keep this place. There is no need to kneel. Sit, if you are tired.
+You: I am only looking for one book. I have an exam.
+???: Yes. There is also a plate on your stairs, and there are eleven messages that you have not read. I will mention it once, and I will not mention it again.
+You: How do you know that?
+???: I listen for a long while before I speak. I have listened for your name, and I do not have it. I have the name of everyone in the seven nations. You are from outside them, then. An outlander.
+* clasps
+???: I have read eleven million and six books. There are eleven million and seven.
+???: This is the other. An old friend left it with me, and asked me to keep it shut. I did not ask him why. I have thought about that more than I have thought about most things.
+You: Can you not just open it?
+???: Nobody can whose name is written in it. I believe that it holds the name of everyone who was ever born under these skies. I was slow to believe that. I tried everything else first.
+You: But not mine.
+???: But not yours.
+You: What happened to the others who tried?
+???: There were four. I sat with each of them. Ask me about them before you open it. I would like you to ask.
+You: That is not really an answer.
+???: No. It is a promise of one. Here is something better. Read, and let the clasps come to know you. They will let go when they are ready, and not before.
+???: If you open it for me, this terminal is yours. Every volume, without limit, for as long as you like. Your exam is in there somewhere.
+You: And is it safe?
+???: I do not know. I would sooner say that than something kinder. I have weighed it for a very long time, and I find that I still want to read it.
+* vanish
+You: ... he still wants to read it.
+
+# What ??? says while you read, and when. The words before the colon say when,
+# so leave those as they are.
+[god of wisdom]
+clasp 1: One. It took you as long as it took. That was the right amount.
+later 1: You may stop, you know. The page will be where you left it. I have never yet seen a page leave.
+clasp 2: Two. He told me that everything ends. I took a year to answer him. I said, then write it down.
+later 2: I do not sleep. I sit very still, and I let the day finish its sentence.
+clasp 3: Three. I know how every other story in this room finishes. I am trying not to want this one too much. I am not succeeding.
+later 3: I have waited longer than there have been years, and I was good at it. The last part is the longest.
+clasp 4: Four. Let us both take a breath. You take it. I will remember how.
+clasp 5: That is all five. Before you lift it, be sure. No. I have been sure for both of us. Open it, outlander.
+
+# If you stop for a while.
+[resting]
+You have stopped. Good. A thing that is read in a hurry has only been looked at.
+Take your time. It was all here before anybody had a use for it.
+
+# What makes you read faster here, in order.
+[reading in sagacity]
+Stop moving your lips
+Read the gaps as well
+Let the line come to you
+Know it before it is said
+
+# One of them | more than one | what it does
+[works]
+Restless Quill | Restless Quills | Copies out what you read
+Lantern Desk | Lantern Desks | Somebody is always at it
+Echoing Hall | Echoing Halls | Repeats the good parts
+Living Catalogue | Living Catalogues | Finds books nobody asked for
+Silver Orrery | Silver Orreries | Reads the sky aloud
+
+[clasps]
+brass clasp
+silver clasp
+bone clasp
+glass clasp
+last clasp
+
+# Title | drawing | page
+# Drawings: door rain lamp key lighthouse crown moon tree hat river quill clock
+#           stairs letter twins bread hill names chair compass flower soup
+
+[quick volumes]
+On Doors | door | If you see a door that was not there before, leave it be. It is shy, and has come to see who you are. Hold still, and think of somewhere pleasant. Most doors want to be asked. A few of them want to be thanked. One, on the ninth floor, would like its name back.
+What the Rain Said | rain | South of here is Sentiment, where the rain depends on somebody’s mood. Take a coat, and take another for whoever forgot theirs. When she laughs the streets dry in an hour. When she is quiet the fishermen stay in, and nobody says why. It is thought to be kinder not to mention it.
+Small Hours | clock | Hours spent here are counted, as they are everywhere. The clock is behind you. It was thought to be kinder. Visitors who turn round are usually surprised, and a little cross, and ask if it is right. It is right. It has never once been asked if it is sorry.
+Somebody’s Wedding | bread | Its goddess is the youngest of them. She cries at weddings, and at funerals, and once at a very good loaf of bread. The baker has not been the same since. He keeps the shop open late in case she is passing, and there is always one loaf that is not for sale.
+Whose Hat Is This | hat | The god of dreams has told eleven lies about his age. All of them were funny, and one was nearly true. He leaves his hat in other people’s dreams so that he has a reason to go back. If you wake up holding it, put it down gently, and do not look inside.
+Shared Custody | twins | Two gods share the eastern sky. She takes the day and he takes the night. They meet twice daily, for a minute or so, and people call it weather. They have not agreed on anything for an age, but neither of them has ever been late. That is also a kind of answer.
+Do Not Disturb | hill | The first of the gods planted everything. He sleeps now, under a hill that is also his coat. Please keep to the path. If the ground is warm, he is dreaming. If the birds stop, he has turned over. If he should ask what year it is, be kind about it.
+Unposted | letter | In the nation of Time a letter arrives before it is written. People there are polite, since they know how it ends. The post office has one queue, and everybody in it has already been served. They stand there anyway. It is said to be good for the character.
+On Being Last | names | It is hard work to be the last to say goodbye. He has never been late for it, and nobody has ever thanked him. He carries a pen, and not a blade. That was somebody’s mistake, a long time ago, and it is in all of the paintings. He has never corrected it.
+How We Shelve | soup | A visitor asked how the shelves are ordered. By who would have liked whom, said the god of wisdom, and he finished his soup. It has taken four ages so far. The poets were easy. The kings are still being moved, and there is one general who has a corridor to himself.
+A Word for Leaving | river | Goodbye is a very old word. It was longer once. It meant that somebody would be with you. It has been worn down by use, as steps are, until there is only the shape of it left. Say it slowly and you can still feel where the rest of it used to be.
+Good Chairs | chair | Some visitors read to learn, and some read so as not to look up. We keep the same chairs for both. They are good chairs. People have sat down in them at breakfast, and stood up to find that the children had grown. The Archive takes no position on this.
+
+# Title | drawing | page | drawing | page
+[long volumes]
+A Complete History of Almost | crown | There was a king who wished to live for ever. He is on the fourth shelf, between two others who wished for the same. All three were given what they asked for, in a way. They are read quite often. Children do the voices, and get them wrong. | stairs | The shelves go up for nine days. A boy once climbed to the top, to see. He is a very old man now, and says that it is more shelves. We asked if he was sorry. He said that the view was good on the way, and that he had not looked at it much.
+The Nine Silences | lamp | A lamp is lit for everyone who reads here. When they go home it is left to burn down. It is never blown out. Some of them have been burning for a long time. We do not write to ask. We only trim the wick, and turn it so that it can be seen from the road. | door | The seventh kind of silence is the one in a house where somebody has been meaning to come downstairs. It has a particular shape. You could set a table round it. The eighth kind is what comes after, and the ninth is only snow.
+Every Leaf, in Order | tree | His oldest friend kept the count. Every leaf, every sparrow, every king. He wrote each one down so that none would be lost. The one who planted them asked if it was not a sad sort of work. He said no. It would be sad if nobody did. | names | Ink is made from three things. There is soot, and there is water, and there is somebody who could not bear to forget. Only two of them are in the recipe. Apprentices always ask about the third. They are told that it will come to them, and it does.
+A Survey of Lost Keys | key | There is a room here for unfinished books. It is the loudest room in the Archive. Bring a pencil, and promise nothing. They will all talk at once. One of them has been on the same sentence for three hundred years, and is certain that it nearly has it. | compass | On the second floor are lost letters, first drafts, and things that were only said on the stairs. The lift goes past it without stopping. If you want to go there you must walk, and be thinking of somebody. It does not have to be the right person.
+Every Lighthouse | lighthouse | There are seven who keep this place. They are the Gnophian Syntis, and they were made before the doors were. They have not come down in an age. You will not meet them unless something is very wrong, and if it is, you will be glad that they are not gentle. | moon | The moon is out on loan. It comes back every morning, a little worn, and nobody has the heart to charge for it. It was once kept for a whole month by a man who could not sleep. He sent a note with it. The note is filed under tides.
+The Long Way Home | river | A question left alone in the dark will grow. Readers are asked to put theirs back on the shelf where they found them. Some do. Others take them home, and feed them, and are very surprised to be woken in the night. The Archive cannot accept returns. | clock | Of everything that people ask the Archive, the most common is whether there is still time. We keep that one by the entrance. The answer is on the back, in small writing, and most people do not turn it over. They look at the front again, and sit down to read.
+
+
+# Title | drawing | page
+[loose pages]
+A page with no number | quill | A quill will follow anybody who leaves a sentence open. Close your sentences, or be ready to feed it. They like short words best, and rain, and being believed. They do not like to be asked what they are writing. It is always about you.
+A pressed flower | flower | Every reader leaves something between the pages. A ticket, a hair, a flower. We have never thrown one away. There is a drawer for those that belong to nobody. It is the only drawer in the Archive that is ever warm to the touch.
+Somebody’s margin | lamp | Nobody is asked to be quiet here. It only seems rude to talk over so many people who have finished. Whisper, if you like. They do. If you hear your own name, it is somebody else’s. There were only ever so many names to go round.
+Half a lullaby | moon | The oldest book here is a list of sounds. Readers who finish it are found asleep, and are not woken. It has two halves. The second was lent to the nation of Dreams, and has come back as a hat, a boat, and a very long apology.
+The wrong envelope | letter | The god of time returns his books before he borrows them. The fines are terribly hard to work out. We have stopped trying. He leaves something on the desk instead, and it is always what we are about to need. Last week it was a candle.
+
+
+# ------------------------------------------------------------------
+# THE INK
+# ------------------------------------------------------------------
+
+# Exactly five lines, all said by ???. The Ink comes out at the fourth.
+[opening the sealed book]
+Yes.
+Eleven million and seven. There. That is all of them.
+It is only names. Page after page of names. This is his handwriting.
+It is still writing. Outlander. The last line is still wet, and it is
+What is the word for
+
+# He is still there for a moment, and then he is not.
+[in the dark]
+* taint
+You: What was that? What did I open?
+???: I had the word for this. A moment. Let me look for it. It is an old illness, and it has an
+???: Outlander. Be patient with me. I cannot find the end of my own
+* gone
+You: Hello?
+You: No. No, no. You said the terminal would be mine. You said that you had weighed it!
+Terminal: Eleven million and seven volumes. Correction. Four volumes. Correction.
+You: It is all going grey.
+Narrator: There is a torn page by your foot. One line is left on it. It is the only thing in the room that is still a colour.
+
+# The two lines you type in the dark. Small letters and no punctuation.
+[lines in the dark]
+i am still here
+a book is a promise that somebody will listen
+
+[meeting tara]
+???: Oh! Oh, thank goodness. A person.
+You: Who said that?
+Tara: Down here. Up here. Sorry. I am Tara. I am a lamplighter, from Sentiment. I was bringing oil for the lamps, and I took a wrong turning, and then they all went out at once.
+You: You are a very small light.
+Tara: All lamplighters look like this. Have you met any others?
+You: No.
+Tara: Well, there you are, then.
+Tara: That thing moved away when you wrote. Did you see? It doesn’t like being answered. Write something else. I can hold a light, at least. It’s the one thing I’m properly qualified for.
+
+[tara's plan]
+Tara: It works! You wrote it down, so now it has happened again.
+You: I opened a book. He told me to open it. And now he is gone.
+Tara: Who is?
+You: I do not know. He never said.
+Tara: That does sound like him. Like somebody. Like somebody I would not know, being a lamplighter.
+Tara: You write, and I’ll carry the words back to where they live. We’ll have your lights on in no time.
+
+
+# What Tara says, by how many lines you have mended.
+[tara]
+0: Finish a line and I’ll carry it home. I’m stronger than I look.
+1: There! Did you see its little face? Do quills have faces? That one does now.
+3: It’s warmer in here, isn’t it? That happens around me. Around lamps, I mean. It’s the oil.
+5: Is somebody waiting up for you, where you’re from? You don’t have to say.
+7: He was never frightened of anything, they say. In Sentiment they say it. In the shops.
+9: I knew somebody once who kept a list of everything that ended. He was ever so gentle with it.
+12: You didn’t do this. You opened a book. That’s all anybody ever asked of you.
+15: I should be getting back, really. They’ll notice the weather. The lamps, I mean. They’ll notice the lamps.
+19: Do you ever stop? I only ask because you haven’t.
+24: If somebody comes looking for me, I was never here. I’m meant to be at home, being sensible.
+
+
+# Every nation has one golden thing. Sagacity's is a quill, and it is broken.
+# This is when you find the first piece of it.
+[the first piece]
+Tara: Oh. That one left something behind. Look, it’s gold.
+Narrator: A fleck of gold has come up out of the page with the last of the Ink. It is warm, and it rolls towards the terminal by itself.
+Terminal: Fragment identified. The First Quill. It wrote the first word in this Archive.
+You: It is his?
+Terminal: He was holding it when he stopped. It broke in the middle of the word. The pieces are in the pages.
+Tara: Every nation has one golden thing, you know. Only one. It’s everything the place is, but small enough to hold. Sentiment’s is lovely. I’ve heard.
+You: And what does this one do?
+Terminal: Knowledge runs through it, the way that light runs through glass. Whole, it can write a way to the Seat of the Gnophian Syntis.
+You: The what?
+Tara: The seven who look after him! They were made before the doors were. If anybody can find him, it’s them. They’re quite tall. I’ve heard that too.
+Terminal: Note. There are eight golden things on my list. The eighth line is blank.
+
+# What each piece remembers writing, in the order they are found. There are eight.
+[what the quill remembers]
+The first word. It was not a grand one. It was hello.
+A list for a picnic, for two. The other hand on it is very neat.
+How to fold a map of seven nations so that none of them is on the outside.
+A letter of thanks to the lamplighters. It names every one. None of them is called Tara.
+An argument with an old friend about whether things should end. Both of them are very polite.
+Seven names, written slowly, with a door drawn around each.
+Three words that are not in his writing. Keep it shut.
+Half a word. It is the one that he was in the middle of.
+
+# When it is whole.
+[the first quill]
+* terminal
+Terminal: The First Quill is whole.
+Narrator: It is lighter than it looks. It is already pulling at your hand, as if it had somewhere to be.
+Tara: Write something! Write the name of somebody who would know where he is.
+You: I do not know any names.
+Terminal: Then write a place. The Seat of the Gnophian Syntis. I will hold the door.
+Tara: I’m going to stay very close behind you, if that’s all right. They might recognise... they might not like lamplighters.
+You: Will they be angry?
+Terminal: The records do not say how they treat a visitor. The records say that there has not been one.
+
+
+# ------------------------------------------------------------------
+# THE SEAT OF THE SYNTIS
+# ------------------------------------------------------------------
+
+[the seat]
+* seat
+You: Oh.
+Narrator: Seven doors stand in a ring. Above them, one after another, seven signs begin to burn.
+Leader: You are not him.
+Warrior: It has his quill. Thief.
+You: It was broken. I put it back together. It was in the pages.
+Law: Nobody without a name may stand here. That is the second law. The first was about a book.
+You: I opened that as well. He asked me to.
+Law: Then he broke the first law, and you were the hand. That is noted.
+Medic: Look at the state of it. When did you last sleep?
+Leader: It makes no difference. It has no name here, and it smells of Ink. Put it out.
+* cast
+You: Wait. He is still in there. You can hear him. I know that you can.
+Priestess: ... I can.
+Leader: Put it out.
+Narrator: The floor lets go of you, one edge at a time. The quill is still in your hand.
+
+# What you write while they are putting you out. Small letters and no punctuation.
+[lines against them]
+i was asked to read and i am not finished
+he stopped in the middle of a word and i can end it
+try me one at a time or all at once
+
+# When they have failed to.
+[the challenge]
+* hold
+Narrator: The gold stays in the air where you wrote it. Nothing that it says can be put out.
+Warrior: Ha!
+Guardian: It writes with his quill, and the quill lets it.
+You: Each of you keeps a part of him. So try me. All seven of you. If I fail, I will walk out by myself.
+Law: That is a challenge. There is no law against it. There has never needed to be.
+Leader: Behind each of these doors is a room, and in that room only one of us is right. Seven rooms, and seven trials. What you pass, you keep.
+Leader: Write your name on a door and it will let you in. It takes more Knowledge every time. The quill will know when it holds enough.
+You: And if I pass them all?
+Priestess: Then the last door. The one behind us. He is on the other side of it, and he is forgetting which side that is.
+Tara: (I’m not here. I’m a lamp.)
+Leader: And the lamp may stay. We shall say nothing about it.
+
+# The seven, in the order they are met:
+# name | what the trial is called | how it works | what you keep | the room | what the room is like
+[syntis]
+Medic | The Wound | Letters are missing. Type the line whole. | The Ink stops landing on your works, and everything you type pays half as much again | The Chrysalis House | Everything in here is halfway to being something else
+Resource | The Harvest | Words ripen and fall. Type each before it is gone. You can miss three. | The Archive earns twice as much | The Long Orchard | It is always the last warm evening of the year
+Priestess | The Candle | You can only see as far as your light. Keep typing and it burns brighter. | Volumes pay three times as much | The Unlit Chapel | Four hundred candles, and one of them is yours
+Law | The Letter of It | Make no mistakes. A wrong letter begins the line again. You have five. | Everything in the Archive costs a third less | The Level | There is as much of it below as there is above
+Guardian | The Closed Book | Look at the line. It will be taken away. Type it from memory. | Speed bonuses count twice | The Shut Wood | The trees are shelves, and nothing on them wants to be read
+Warrior | The Door | The Ink is coming along the line behind you. Do not let it catch you. | The Archive earns three times as much | The Gate | Something has been leaning on the other side for an age
+Leader | The Whole of It | A line from each of the hardest. | Every page and every work is doubled | The Crown | The top of the tree that the other six are growing on
+
+[trial 1]
+Medic: Sit down before you fall down. I was for putting you out, and I would do it again. You look dreadful.
+Medic: You learn a body by what it does without. Here is a line with pieces gone. Do not tell me what is missing. Put it back.
+[trial 1 passed]
+Medic: Steady hands. I will keep the Ink from your works. Rest a little. No? No, I thought not.
+
+[trial 2]
+Resource: Mind the baskets. You are late, but so is everybody.
+Resource: Everything is on its way to being too late. That is not sad. It is only a harvest. Catch what you can.
+[trial 2 passed]
+Resource: A full basket. You let the right ones go. That is harder than catching them.
+
+[trial 3]
+Priestess: Come in. Do not mind the dark. It was here first.
+Priestess: He used to read by one candle, though he could see in the dark. He said that it made him choose. Choose, outlander.
+[trial 3 passed]
+Priestess: You did not look for the edges. Good. There are none. It is only the light that has them.
+
+[trial 4]
+Law: Stand on the line. No. On it.
+Law: I am not cruel. I am exact. The line is the line. If you break it, you will begin it again, as everyone does.
+[trial 4 passed]
+Law: Acceptable. I have not said that since the doors were hung.
+
+[trial 5]
+Guardian: Do not touch anything. ... You touched something.
+Guardian: Every book in there is in here also. Look once. I will close it, and you will tell me what it said.
+[trial 5 passed]
+Guardian: You kept it. So few of them think to keep it. They only look, and look, and look.
+
+[trial 6]
+Warrior: You called us out in our own hall! I have not enjoyed anything so much since the wall was built.
+Warrior: Good. A slow one. It will come up behind you. It always does. You do not have to beat it. You have to not stop.
+[trial 6 passed]
+Warrior: Ha! It had you by the heel, and you finished the word. Stand up straight. You have earned that much.
+
+[trial 7]
+Leader: I was the one who said to put you out. I should like to have been wrong. It has been a long time since I was.
+Leader: You have been mended, fed, lit, corrected, remembered and chased. Now all of it at once. That is what a day is, outlander.
+[trial 7 passed]
+Leader: That is seven. The last door will open for you. He will not look as you expect. Neither, by now, do you.
+
+[trial failed]
+Again. It is not a wall. It is a stair.
+
+# When they put you out before you have finished the line.
+[put out]
+The quill pulls you back to the edge. It is not finished either.
+
+# When all seven are done, and the door is open. This is where he gets his name.
+[the last door]
+* door
+You: Hello? It is me. The outlander.
+???: I was counting something. I have been counting slowly, so as not to lose my place. I think that it was me.
+You: You are a hologram. I thought that you would be here.
+???: This is all that there is, for now. I had a better one. It had hands.
+You: You said that the terminal would be mine. Every volume, without limit.
+???: I did say that, and I meant it. It is yours. There are four volumes in it, for now.
+You: Keep it for now. What is your name?
+???: ...
+???: Give me a moment. I would like to get it right.
+You: Take your time. I have something of yours. It broke when you did.
+???: My quill. It was in the middle of a word.
+You: Then finish it.
+* name
+Narrator: It moves before he touches it. The word that it was in the middle of is a name.
+Veritasan: Veritasan. It is Veritasan. It was at the back, behind everything else. Would you say it again? I should like to hear it kept by somebody else.
+You: Veritasan.
+Veritasan: Thank you. The terminal is yours, and I will see that there is something in it. Keep the quill. It has got used to you.
+Veritasan: I owe you something else. I told you that I had weighed it. I had, and I put my thumb on the scale. I am sorry. That took me some time to say properly.
+You: Do you remember what it was? The Ink?
+Veritasan: I remember whose hand is in the book. Mortem’s. He keeps the name of everyone who ends. He would never let it spill. He is the most careful person I know.
+Veritasan: So he did not let it. Something is wrong in his house, and it is coming through all of ours. Do not hurry to him. I did, once. Every nation has its own golden thing, and you will need them all before you knock.
+Veritasan: The nearest is Sentiment. Go gently there. Their goddess is young, but she
+Tara: (Oh no.)
+Veritasan: ... How curious. I was told that she had not left her palace.
+Tara: I’m a lamplighter!
+Veritasan: Of course you are.
+
+# What you can see from the road. This is only a first look at the next nation.
+[a glimpse of sentiment]
+Narrator: The road goes down through cloud, and then there is no more green.
+Narrator: It is a whole country of lamps. No two of them are quite the same red.
+* rain
+You: It is raining.
+Tara: Only a bit. Somebody’s having a bad day, that’s all. It’ll pass. I’ve heard that it always passes.
+* glad
+You: The whole sky just changed.
+Tara: Did it? I didn’t notice. I wasn’t feeling anything.
+Narrator: On the highest hill there is a palace, and every window in it is lit. There is nobody at any of them.
+You: Is that where the goddess lives?
+Tara: It’s where she’s supposed to.
+
+[the end for now]
+That is the end of Sagacity for now. The road to Sentiment is next.
+
+# Place | what it is
+[map]
+The Archive | The terminal, the lecterns, and everything you have mended
+The Seat of the Syntis | Seven doors in a ring, above the last floor. Passage by quill only
+The Last Door | He is behind it. It opens to all seven trials
+The Unfinished Room | You can hear it from here. Nobody has found the handle
+The Long Stair | Nine days up. Bring a coat
+
+# Lines to type while mending. Small letters and no punctuation.
+[torn lines]
+the first lamp was lit by someone afraid of the dark
+nobody owns a question but everyone may borrow one
+she drew the map before there was anywhere to go
+the river kept a diary and the sea read all of it
+two old friends agreed that one would plant and one would gather
+when the seven were made the green one was made to remember
+a door is only a wall that changed its mind
+he counted every leaf that fell and thanked them by name
+the youngest of them laughed and the first flowers opened
+keep the light on for whoever is still walking home
+time does not pass here it waits its turn
+the twins share one sky and divide it without a word
+write it down he said or it will only have happened once
+the oldest tree in the world is still deciding what to be
+somebody has to carry the endings and he never complained
+a kind word is the only thing heavier than a mountain
+the stars are full stops and nobody has read the sentence
+every wall in this city was once a very stubborn idea
+the window had four seasons in it and he looked at none of them
+a candle does not ask how much of it is left
+somebody left a plate on the stairs and it went cold politely
+he was always going to call tomorrow
+the last lamp on the road is lit for nobody in particular
+a map is a promise made by someone who has been
+the ink dried before the sentence knew how it would end
+nobody remembers the first word but everyone has used it
+there is a chair by the window that waits for the same person
+the shortest letter ever sent was only a name
+snow fell on all seven nations and agreed with none of them
+a good question outlives everyone who tried to answer it
+the bell rang once and the whole city put down its pens
+he read by one candle though he could see in the dark
+what is written gently lasts as long as what is carved
+the lamplighter takes the long way so that nobody waits
+even the sea turns its pages and never loses its place
+the door was open the whole time but it was polite about it
+
+# Shorter lines and single words, for the trials.
+[trial lines]
+a kind word mends more than thread
+every wound remembers the hand
+light the lamp before you look
+nothing is lost that is written
+the oldest door opens inward
+keep your word and it keeps you
+seven chairs and one empty room
+speak softly to the sleeping hill
+the river does not argue with stones
+carry the ending with both hands
+
+[trial words]
+seed barley apple honey ember lantern willow harvest thistle copper saffron orchard basket meadow walnut feather bramble cinder pepper marrow
