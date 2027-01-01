@@ -5,36 +5,20 @@
    ============================================================ */
 
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { VRMLoaderPlugin, VRMUtils } from './three-vrm.module.min.js';
-import { dress, pose } from './syntis.js';
-import { syntis as plain } from './beings.js';
+import { person } from './people.js';
 import { EMBLEMS } from './emblems.js';
+import { crown, leafSkin, trunk, worn } from './land.js';
+import { quality } from './quality.js';
+import { regalia } from './regalia.js';
 import { dice, discard, drawn, ease, glow, halo } from './stage.js';
 
-const SIZE = 2.02, TAU = Math.PI * 2;
-
-const loader = new GLTFLoader();
-
-// Pictures come in as pictures, because some hosts allow nothing else.
-loader.register((parser) => { parser.textureLoader = new THREE.TextureLoader(parser.options.manager); return { name: 'plain pictures' }; });
-loader.register((parser) => new VRMLoaderPlugin(parser));
-
-const files = new Map();
-
-/* Starts fetching somebody before you have knocked. */
-export function expect(kind) {
-    if (!files.has(kind)) files.set(kind, fetch(new URL(`models/${kind}.glb`, import.meta.url)).then((answer) => { if (!answer.ok) throw new Error(`${kind}: ${answer.status}`); return answer.arrayBuffer(); }).catch((error) => { files.delete(kind); throw error; }));
-
-    return files.get(kind);
-}
-
+const TAU = Math.PI * 2;
 
 /* ---------------- things the rooms are built with ---------------- */
 
-const skin = (colour, more = {}) => new THREE.MeshStandardMaterial({ color: colour, roughness: 0.75, ...more });
+export const skin = (colour, more = {}) => new THREE.MeshStandardMaterial({ color: colour, roughness: 0.75, ...more });
 
-function tools(scene, roll) {
+export function tools(scene, roll) {
     const at = new THREE.Object3D();
 
     return {
@@ -78,7 +62,7 @@ function tools(scene, roll) {
     };
 }
 
-const leafShape = (wide, long) => { const shape = new THREE.PlaneGeometry(wide, long, 2, 4), p = shape.attributes.position; for (let i = 0; i < p.count; i++) { const v = (p.getY(i) + long / 2) / long; p.setXYZ(i, p.getX(i) * Math.sin(Math.PI * (0.12 + v * 0.86)), p.getY(i) + long / 2, Math.abs(p.getX(i)) * -0.4 + v * v * long * 0.3); } shape.computeVertexNormals(); return shape; };
+export const leafShape = (wide, long) => { const shape = new THREE.PlaneGeometry(wide, long, 2, 4), p = shape.attributes.position; for (let i = 0; i < p.count; i++) { const v = (p.getY(i) + long / 2) / long; p.setXYZ(i, p.getX(i) * Math.sin(Math.PI * (0.12 + v * 0.86)), p.getY(i) + long / 2, Math.abs(p.getX(i)) * -0.4 + v * v * long * 0.3); } shape.computeVertexNormals(); return shape; };
 
 
 /* ---------------- the rooms ---------------- */
@@ -121,8 +105,9 @@ const BUILD = {
         const sun = add(new THREE.CircleGeometry(3.4, 48), new THREE.MeshBasicMaterial({ color: '#fff0b8', fog: false }), -6.5, 5.4, -46), haze = glow('#ffb65a', 34, 0.6); haze.position.set(-6.5, 5.4, -44); scene.add(haze); sun.renderOrder = -1;
 
         const trees = []; for (let row = 0; row < 7; row++) for (const side of [-1, 1]) for (const lane of [0, 1]) trees.push([side * (4.3 + lane * 4.6 + (roll() - 0.5) * 0.5), 3 - row * 4.2 - lane * 1.6]);
-        many(new THREE.CylinderGeometry(0.16, 0.34, 3.2, 7), skin('#6a4a2a'), trees.length, (o, i, r) => { o.position.set(trees[i][0], 1.6, trees[i][1]); o.rotation.z = (r() - 0.5) * 0.2; });
-        many(new THREE.IcosahedronGeometry(1, 2), skin('#ffffff', { flatShading: true, roughness: 0.9 }), trees.length * 7, (o, i, r) => { const [x, z] = trees[Math.floor(i / 7)]; o.position.set(x + (r() - 0.5) * 2.3, 3.5 + r() * 1.7, z + (r() - 0.5) * 2.1); o.scale.setScalar(0.62 + r() * 0.62); return `hsl(${42 + r() * 45}, 62%, ${34 + r() * 24}%)`; });
+        const leaves = leafSkin(0.02), foot = (o, [x, z], r) => { o.position.set(x, 0, z); o.rotation.y = r() * TAU; o.scale.set(1.35 + r() * 0.3, 1.28 + r() * 0.2, 1.35 + r() * 0.3); };
+        many(crown(quality.level === 'low' ? 26 : 54, { size: 1.15, low: 2, tall: 1.05 }), leaves, trees.length, (o, i, r) => { foot(o, trees[i], r); return `hsl(${22 + r() * 26}, 100%, ${66 + r() * 12}%)`; });
+        many(trunk(2), worn('#7a5534', { size: 1.1, bump: 0.9 }), trees.length, (o, i, r) => { foot(o, trees[i], r); });
         many(new THREE.SphereGeometry(0.14, 12, 9), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#a8480c', emissiveIntensity: 0.55, roughness: 0.4 }), trees.length * 13, (o, i, r) => { const [x, z] = trees[Math.floor(i / 13)], turn = r() * TAU, out = 1.1 + r() * 0.8; o.position.set(x + Math.cos(turn) * out, 2.7 + r() * 2.4, z + Math.sin(turn) * out); return r() > 0.4 ? '#ff9c3a' : '#ffd45e'; });
         const wheat = many(new THREE.ConeGeometry(0.035, 0.9, 4).translate(0, 0.45, 0), skin('#ffffff', { roughness: 0.6 }), 1500, (o, i, r) => { const side = i % 2 ? 1 : -1; o.position.set(side * (2.3 + r() ** 1.5 * 12), 0, 4.5 - r() * 30); o.rotation.set((r() - 0.5) * 0.4, 0, (r() - 0.5) * 0.5); o.scale.setScalar(0.7 + r() * 0.7); return `hsl(${40 + r() * 14}, 78%, ${48 + r() * 24}%)`; });
         for (const [x, z] of [[-2.4, 1.6], [2.5, 1.2], [-3.1, -0.9]]) { add(new THREE.CylinderGeometry(0.52, 0.4, 0.55, 16, 1, true), skin('#9a6a34', { side: THREE.DoubleSide }), x, 0.28, z); many(new THREE.SphereGeometry(0.16, 12, 9), skin('#ffffff', { emissive: '#8a3a08', emissiveIntensity: 0.4 }), 12, (o, i, r) => { const turn = r() * TAU; o.position.set(x + Math.cos(turn) * r() * 0.36, 0.5 + r() * 0.12, z + Math.sin(turn) * r() * 0.36); return r() > 0.5 ? '#ff8f36' : '#ffd05a'; }); }
@@ -132,6 +117,7 @@ const BUILD = {
 
         return (dt, time) => {
             dust(time);
+            leaves.userData.time.value = time;
             wheat.rotation.z = Math.sin(time * 0.7) * 0.012;
             for (const one of falling) { const { x, z, start, pace } = one.userData, down = (start + time * pace) % 1; one.position.set(x + Math.sin(time + start * 9) * 0.4, 6 * (1 - down), z); one.rotation.set(time + start * 5, time * 0.7, 0); }
         };
@@ -265,11 +251,12 @@ const BUILD = {
             const limb = new THREE.TubeGeometry(way, 40, 0.75, 10), p = limb.attributes.position, c = new THREE.Vector3(), q = new THREE.Vector3(); for (let n = 0; n < p.count; n++) { const v = Math.floor(n / 11) / 40; way.getPointAt(v, c); q.fromBufferAttribute(p, n).sub(c).multiplyScalar(1 - v * 0.85).add(c); p.setXYZ(n, q.x, q.y, q.z); } limb.computeVertexNormals(); add(limb, bark);
             for (let k = 0; k < 9; k++) tips.push(way.getPointAt(0.42 + k * 0.072));
         }
-        many(leafShape(0.6, 1.3), new THREE.MeshStandardMaterial({ color: '#ffffff', side: THREE.DoubleSide, roughness: 0.5, emissive: '#5a4a10', emissiveIntensity: 0.5 }), 900, (o, i, r) => { const at = tips[i % tips.length], out = 0.3 + r() * 1.5, turn = r() * TAU, up = (r() - 0.4) * 2; o.position.set(at.x + Math.cos(turn) * out, at.y + up * 0.8, at.z + Math.sin(turn) * out); o.rotation.set(r() * 3, turn, r()); o.scale.setScalar(0.6 + r() * 0.7); return r() > 0.45 ? `hsl(${44 + r() * 10}, 86%, ${56 + r() * 20}%)` : `hsl(${130 + r() * 30}, 45%, ${32 + r() * 24}%)`; });
+        const gilt = leafSkin(0.01);
+        many(crown(quality.level === 'low' ? 16 : 26, { size: 1.3, low: -0.95 }), gilt, tips.length, (o, i, r) => { const at = tips[i]; o.position.set(at.x + (r() - 0.5) * 1.2, at.y + (r() - 0.3) * 0.9, at.z + (r() - 0.5) * 1.2); o.rotation.y = r() * TAU; o.scale.setScalar(0.85 + r() * 0.5); return i % 4 === 1 ? `hsl(${120 + r() * 30}, 50%, ${50 + r() * 16}%)` : `hsl(${34 + r() * 12}, 100%, ${70 + r() * 14}%)`; });
         many(new THREE.IcosahedronGeometry(3.4, 1).scale(1.6, 0.45, 1), skin('#ffffff', { roughness: 1 }), 46, (o, i, r) => { const turn = r() * TAU, out = 15 + r() * 32; o.position.set(Math.cos(turn) * out, -5 - r() * 3, Math.sin(turn) * out); o.scale.setScalar(0.7 + r() * 1.1); return `hsl(160, 24%, ${46 + r() * 26}%)`; });
         const lights = tips.filter((_, i) => i % 9 === 8).map((at) => { const one = glow('#ffe39a', 3.4, 0.4); one.position.copy(at); scene.add(one); return one; }), leaves = air(130, '#ffe08a', 0.14, { fall: -0.35, sway: 1.2, tall: 12 });
 
-        return (dt, time, feel) => { leaves(time); lights.forEach((one, i) => { one.material.opacity = 0.3 + (feel * 7 > i ? 0.55 : 0) + Math.sin(time * 1.4 + i) * 0.08; }); };
+        return (dt, time, feel) => { leaves(time); gilt.userData.time.value = time; lights.forEach((one, i) => { one.material.opacity = 0.3 + (feel * 7 > i ? 0.55 : 0) + Math.sin(time * 1.4 + i) * 0.08; }); };
     },
 };
 
@@ -288,10 +275,12 @@ export function room(kind) {
     sun.position.set(3, 5, 6);
     scene.add(sun, new THREE.AmbientLight(fill, soft), new THREE.HemisphereLight(above, below, sheen));
 
-    const stand = new THREE.Group();
-    scene.add(stand);
+    const them = person(kind);
+    const grand = regalia(kind);
+    scene.add(them.group);
+    if (grand) { scene.add(grand.group); them.group.position.y = grand.step; }
 
-    let gone = false, them = null, high = 1, view = 'whole', feel = 0, near = 0, pace = 1.1, tall = false, wide = 1366, deep = 768;
+    let high = 1, view = 'whole', feel = 0, near = 0, pace = 1.1, tall = false, wide = 1366, deep = 768;
     const base = new THREE.Vector3(0, 1.2, 15), aim = new THREE.Vector3(0, 5, 0), to = new THREE.Vector3(), towards = new THREE.Vector3();
 
     function where() {
@@ -301,35 +290,7 @@ export function room(kind) {
         if (view === 'trial') { to.set(0, 3.5 * high, tall ? 8.6 : 6.5); towards.set(0, (tall ? 4.3 : 2.75) * high, 0); }
     }
 
-    const ready = (async () => {
-        try {
-            const file = await loader.parseAsync((await expect(kind)).slice(0), new URL('models/', import.meta.url).href), vrm = file.userData.vrm;
-            if (gone) return;
-
-            const group = new THREE.Group();
-            VRMUtils.rotateVRM0(vrm);
-            group.add(vrm.scene);
-            const dressed = dress(vrm, kind);
-            pose(vrm, kind, 0);
-            vrm.update(0);
-            group.scale.setScalar(SIZE);
-            stand.add(group);
-            vrm.springBoneManager?.reset();
-            high = dressed.high;
-            group.position.y = 1.02 * high;
-            them = { step(dt, time) { pose(vrm, kind, time); vrm.update(dt); dressed.step(time); } };
-        } catch (error) {
-            // Somebody plainer stands in for them.
-            console.warn(`${kind} could not be dressed:`, error);
-            if (gone) return;
-
-            const being = plain(kind);
-            stand.add(being.group);
-            them = { step: (dt, time) => being.step(time) };
-        }
-
-        where();
-    })();
+    const ready = them.ready.then(() => { high = them.high; where(); });
 
     where();
 
@@ -348,9 +309,10 @@ export function room(kind) {
             camera.lookAt(aim);
             camera.setViewOffset(wide, deep, 0, 0, wide, deep);
             alive(dt, time, feel, near);
-            them?.step(dt, time);
+            grand?.move(time, feel);
+            them.step(dt, time);
         },
 
-        leave() { gone = true; discard(scene); },
+        leave() { them.leave(); discard(scene); },
     };
 }

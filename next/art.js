@@ -1,21 +1,9 @@
 /* ============================================================
-   Drawings: the sealed book, the stain on a torn page, and Tara.
+   Drawings: the First Quill, the stain on a torn page, and Tara.
    ============================================================ */
 
-/* Bone white, no title, five clasps. `undone` is how many are open. */
-export function sealed(undone) {
-    const metals = ['#c79a3c', '#b9c2c6', '#e9e2cf', '#a8d8d2', '#23242b'];
-
-    const clasps = metals.map((colour, i) => {
-        const y = 25 + i * 25, open = i < undone;
-        return `<g transform="translate(97 ${y})${open ? ' rotate(52)' : ''}" opacity="${open ? 0.45 : 1}"><rect x="-13" y="-6" width="34" height="12" rx="3" fill="${colour}"/><circle cx="13" cy="0" r="3" fill="rgba(20, 20, 26, .6)"/></g>`;
-    }).join('');
-
-    return `<svg class="sealed" viewBox="0 0 124 156" aria-hidden="true">
-        <path d="M14 14H104V146H14Q6 146 6 136V22Q6 14 14 14Z" fill="#8d8b86"/><path d="M12 8H100V136H12Z" fill="#f7f4ea"/><path d="M12 12H100M12 17H100" stroke="#cfcabb"/>
-        <path d="M12 8H98Q104 8 104 14V134Q104 140 98 140H12Q6 140 6 134V14Q6 8 12 8Z" fill="#dcd9d0"/><path d="M6 14Q6 8 12 8H22V140H12Q6 140 6 134Z" fill="#c4c0b5"/>
-        <g class="front"><path d="M32 24H82V124H32Z" fill="none" stroke="#b7b2a6" stroke-width="1.6"/><path d="M57 58C49 68 47 77 57 88C67 77 65 68 57 58Z" fill="#17181f"/></g>${clasps}</svg>`;
-}
+/* The one from Mortem, photographed. `undone` is how many hands have let go. */
+export const sealed = (undone) => `<img class="sealed" src="${new URL(`pictures/sealed-${undone}.webp`, import.meta.url).href}" alt="">`;
 
 /* The First Quill, as far as it has been put back together. `much` is 0 to 1. */
 export function quill(much) {
@@ -74,3 +62,7 @@ export const tara = (id) => `
     <g fill="#5a1520"><ellipse cx="-7" cy="-2" rx="2.3" ry="3.4"/><ellipse cx="7" cy="-2" rx="2.3" ry="3.4"/></g><path d="M-4 6Q0 10 4 6" fill="none" stroke="#5a1520" stroke-width="1.8" stroke-linecap="round"/>
     <g fill="#ff9a86" fill-opacity=".8"><circle cx="-12" cy="4" r="2.6"/><circle cx="12" cy="4" r="2.6"/></g>
 </svg>`;
+
+/* A crate, with a lock on it that would like to know what you know. `open` is
+   for when there are not any more. */
+export const crate = (open = false) => `<svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="#3a2a16" stroke-width="2"><path d="M6 20h48v32H6z" fill="#b48c56"/><path d="M6 31h48M6 42h48"/><path d="M11 20v32M49 20v32" stroke-width="5" stroke="#7d5c32"/><path d="${open ? 'M4 14L52 4l2 6L6 20z' : 'M4 13h52v7H4z'}" fill="#cfa86c"/></g>${open ? '<path d="M18 20v-7h6v7M27 20v-9h5v9M35 20v-6h7v6" fill="#7df0b4"/>' : '<g><path d="M25 34v-4a5 5 0 0 1 10 0v4" fill="none" stroke="#e8d48a" stroke-width="3"/><rect x="22" y="33" width="16" height="13" rx="2" fill="#e8c65e"/><circle cx="30" cy="39" r="2.4" fill="#3a2a16"/></g>'}</svg>`;

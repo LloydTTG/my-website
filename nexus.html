@@ -19,15 +19,34 @@
 <canvas class="world" id="world" aria-hidden="true"></canvas>
 <div class="shade" aria-hidden="true"></div>
 
-<!-- What can be picked up: books at home, and volumes in Sagacity. -->
-<div class="shelf" id="shelf" role="group" aria-label="Your bookshelf" hidden></div>
-<div class="offers thrones" id="thrones" role="group" aria-label="The Syntis" hidden></div>
-<div class="offers" id="offers" role="group" aria-label="Volumes on the lecterns" hidden></div>
+<!-- What can be picked up: books in the library, and books in Sagacity. -->
+<div class="shelf" id="shelf" role="group" aria-label="The library shelf" hidden></div>
+<div class="offers thrones" id="thrones" role="group" aria-label="Places in Sagacity" hidden></div>
+<div class="offers townsfolk" id="townsfolk" role="group" aria-label="People in the square" hidden></div>
+<div class="rack" id="rack" role="group" aria-label="What is in the crate" hidden></div>
+<button type="button" class="act next-crate" id="next-crate" hidden><span>Next crate</span></button>
+
+<!-- The crate that you can put on the terminal. -->
+<button type="button" id="now" aria-label="A sealed crate. Put it on the terminal" hidden></button>
+
+<!-- What you are after, and a line out of whatever you picked up instead. -->
+<p class="excerpt" id="excerpt" aria-live="polite" hidden></p>
+<section class="wanted" id="slip" aria-label="What to do" hidden>
+    <p class="for" id="slip-for"></p>
+    <p class="want" id="slip-want"></p>
+    <p class="much" id="slip-much"></p>
+</section>
+
+<!-- The title of whatever you are pointing at, in the library. -->
+<p class="peek" id="peek" hidden></p>
+
+<!-- What you came in for. -->
+<section class="list" id="list" aria-labelledby="list-name" hidden><h2 id="list-name">Reading list</h2><ol></ol></section>
 
 <header class="bar">
     <a href="index.html">Back to the island</a>
     <span class="where" id="where"></span>
-    <span class="right"><button type="button" id="open-map" hidden>Map</button><button type="button" id="again">Start over</button></span>
+    <span class="right"><button type="button" id="open-map" hidden>Map</button><button type="button" id="sound" aria-pressed="true" hidden>Sound on</button><button type="button" id="open-picture" aria-expanded="false" aria-controls="picture">Picture</button><button type="button" id="again">Start over</button></span>
 </header>
 
 <section class="sum" aria-label="Knowledge">
@@ -36,6 +55,7 @@
         <div><dt id="hand-name"></dt><dd id="hand"></dd></div>
         <div><dt>From the Archive</dt><dd id="auto"></dd></div>
     </dl>
+    <p class="run" id="run"></p>
 
     <div class="gold" id="gold" hidden>
         <div id="gold-quill" aria-hidden="true"></div>
@@ -45,47 +65,33 @@
 </section>
 
 <aside class="side" id="side" aria-label="Upgrades">
-    <section class="goal" id="goal" aria-labelledby="goal-title" hidden>
-        <div id="goal-art"></div>
-        <div>
-            <h2 id="goal-title">The sealed book</h2>
-            <p id="goal-note"></p>
-        </div>
-        <button type="button" class="act" id="clasp"><span></span> <b></b></button>
-        <div class="bar-line" id="goal-bar"><i></i></div>
-    </section>
-
     <section class="goal hearing" id="hearing" aria-labelledby="hearing-title" hidden>
         <div>
             <h2 id="hearing-title"></h2>
             <p id="hearing-note"></p>
         </div>
-        <button type="button" class="act" id="go-seat"><span>Go to the Seat</span></button>
+        <button type="button" class="act" id="go-seat"><span>Go to the map</span></button>
         <div class="bar-line" id="hearing-bar"><i></i></div>
     </section>
 
     <section id="yours" aria-labelledby="yours-title" hidden>
-        <h2 id="yours-title">Your reading</h2>
+        <h2 id="yours-title">Your hand</h2>
         <button type="button" class="work eyes" id="eyes"><span class="what"><strong id="eyes-name"></strong><em id="eyes-does"></em></span><b></b></button>
     </section>
 
     <section id="own" aria-labelledby="works-title" hidden>
-        <h2 id="works-title">The Archive, by itself</h2>
+        <div class="heading"><h2 id="works-title">The Archive, by itself</h2><div class="amount" id="amount" role="group" aria-label="How many to buy" hidden></div></div>
         <ul id="works"></ul>
     </section>
 </aside>
 
-<!-- The book in your hands. -->
-<div class="place" id="place">
-    <div class="hands">
-        <button type="button" class="book" id="book" aria-label="Read the next line">
-            <span class="cover"></span><span class="half left"></span><span class="half right"></span>
-            <span class="leaf"><span class="front half"></span><span class="rear"></span></span>
-        </button>
-        <div class="flow" id="flow"><i></i></div>
-        <p class="hint"><span id="hint"></span> <button type="button" id="back">Put it back</button></p>
-    </div>
-</div>
+<!-- How much light there is, while you are writing it back. -->
+<section class="lights" id="goal" aria-labelledby="goal-title" hidden>
+    <h2 id="goal-title"></h2>
+    <div id="goal-art" aria-hidden="true"></div>
+    <p id="goal-note"></p>
+</section>
+
 <div class="flying" id="flying" aria-hidden="true"></div>
 
 <!-- The page you mend, after the Ink. -->
@@ -105,9 +111,7 @@
     </section>
 </div>
 
-<button type="button" class="swap" id="swap" hidden></button>
-
-<!-- What one of the Syntis asks of you, and the trial itself. -->
+<!-- Where you are thinking of going, what they ask of you, and the trial itself. -->
 <section class="asking" id="asking" aria-live="polite" hidden>
     <h2 id="ask-name"></h2>
     <p id="ask-how"></p>
@@ -115,13 +119,14 @@
     <div class="bar-line" id="ask-bar"><i></i></div>
     <button type="button" class="act" id="begin-trial"><span></span></button>
     <p class="wait" id="ask-wait"></p>
-    <button type="button" class="swap" id="leave-room" hidden>Back to the seven doors</button>
+    <button type="button" class="swap" id="leave-room" hidden>Back to the map</button>
 </section>
 
 <section class="trial" id="trial" aria-labelledby="trial-name" hidden>
     <h2 id="trial-name"></h2>
     <p id="trial-how"></p>
     <div class="measure"><i></i></div>
+    <div class="race" hidden><p class="you"><b>You</b><span><i></i></span><em></em></p><p class="them"><b></b><span><i></i></span><em></em></p></div>
     <div class="slate">
         <p class="words"></p>
         <input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
@@ -130,43 +135,54 @@
     <button type="button" class="swap" id="leave-trial">Step back</button>
 </section>
 
-<!-- A piece of the First Quill, when you find one. -->
-<div class="found" id="found" role="status" hidden></div>
-<div class="title" id="title" role="status" hidden></div>
-
-<section class="map" id="map" aria-label="Map of Sagacity" hidden>
-    <div class="sheet">
-        <h2>Sagacity</h2>
-        <svg viewBox="0 0 600 640" aria-hidden="true">
-            <g fill="none" stroke="#9fe6c4" stroke-width="2.4" stroke-linejoin="round">
-                <path d="M190 560V250Q190 216 236 208H364Q410 216 410 250V560Z"/><path d="M160 560H440M174 576H426"/><path stroke-opacity=".5" d="M190 500H410M190 440H410M190 380H410M190 320H410M190 262H410"/>
-                <path stroke-opacity=".42" stroke-width="1.6" d="M206 500V560M222 500V560M238 500V560M362 500V560M378 500V560M394 500V560M206 440V500M226 440V500M374 440V500M394 440V500M206 380V440M226 380V440M374 380V440M394 380V440M206 320V380M226 320V380M374 320V380M394 320V380"/>
-                <path d="M222 176H378L352 158H248ZM232 176Q300 208 368 176"/><path d="M262 158V128M281 158V118M300 158V106M319 158V118M338 158V128"/>
-                <path stroke="#ffe39a" d="M282 84V34Q282 14 300 14T318 34V84ZM300 14V84"/><path stroke-dasharray="3 8" d="M300 208V180M300 104V88"/>
-                <path stroke-opacity=".7" d="M190 350H112V408H190M112 408V350"/><path stroke-opacity=".7" d="M410 540L520 540M410 520H504V500H488V480H472V460H456V440H410"/>
-            </g>
-            <g fill="#9fe6c4" fill-opacity=".75" font-family="Alegreya, serif" font-size="17" font-style="italic"><text x="14" y="622">to Sentiment</text><text x="484" y="622">to Dreams</text><text x="586" y="30" text-anchor="end">?</text></g>
-        </svg>
-        <div id="places"></div>
-        <button type="button" class="swap" id="close-map">Close the map</button>
-    </div>
+<!-- The chapel. Everybody's word, over their head. -->
+<section class="vigil" id="vigil" aria-label="The blessing" hidden>
+    <div class="wishes"></div>
+    <p class="how"><b></b> <span></span></p>
+    <input type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Type somebody's word">
+    <button type="button" class="swap" id="leave-vigil">Step back</button>
 </section>
+
+<!-- Somebody on the road would like something. -->
+<div class="offer" id="offer" role="group" aria-label="What to do" hidden><button type="button" class="act"></button><button type="button" class="swap"></button></div>
+
+<!-- What the clinic thinks that you owe. -->
+<section class="bill" id="bill" aria-labelledby="bill-name" hidden>
+    <h2 id="bill-name">The Clinic of Sagacity</h2>
+    <p>Patient: gave no name. Complaint: ink, quite a lot of it.</p>
+    <dl></dl>
+    <button type="button" class="act"><span>I see</span></button>
+</section>
+
+<!-- How much there is to draw. -->
+<div class="picture" id="picture" role="group" aria-label="Picture" hidden><p></p><div></div></div>
+
+<div class="title" id="title" role="status" hidden></div>
 
 <!-- Your eyelids. -->
 <div class="lids" id="lids" aria-hidden="true"><i></i><i></i></div>
 
-<p class="phone" id="phone" role="status"><b>Your phone</b> <span id="phone-text"></span></p>
+<p class="phone" id="phone" role="status"><b id="phone-from"></b> <span id="phone-text"></span></p>
 
 <canvas class="ink" id="ink" aria-hidden="true" hidden></canvas>
 <div class="art" id="art" aria-hidden="true"></div>
 <div class="sprite" id="sprite" aria-hidden="true" hidden></div>
-<div class="portal" id="portal" aria-hidden="true" hidden></div>
+<!-- Between one place and the next. -->
+<div class="portal" id="portal" aria-hidden="true" hidden><svg viewBox="0 0 80 60"><path d="M40 12C30 5 16 5 6 9v41c10-4 24-4 34 3 10-7 24-7 34-3V9C64 5 50 5 40 12z"/><path d="M40 12v41"/><path class="leaf" d="M40 12c8-6 20-7 30-4v38c-10-3-22-2-30 5z"/></svg></div>
 
 <!-- The sealed book, opened. -->
 <section class="triumph" id="triumph" aria-live="polite" hidden>
     <div class="rays"></div>
     <div class="opening" id="open-art"></div>
+    <p id="open-who" class="who"></p>
     <p id="open-text"></p>
+</section>
+
+<!-- If everything else fails. -->
+<section class="bill stuck" id="stuck" role="alert" hidden>
+    <h2>Something has got stuck</h2>
+    <p>Nothing that you have done is lost.</p>
+    <button type="button" class="act"><span>Carry on</span></button>
 </section>
 
 <!-- Everything that is said. -->

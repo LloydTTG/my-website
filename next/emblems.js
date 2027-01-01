@@ -1,5 +1,5 @@
 /* ============================================================
-   The seven emblems.
+   The seven emblems, and the one that belongs to the god of wisdom.
 
    Each has a glyph in the middle and a ring of its own around it.
    They are drawn inside a circle one unit wide, so the same drawing
@@ -17,6 +17,7 @@ export const EMBLEMS = {
     guardian:  { name: 'The Closed Book',   means: 'What is kept is not lost',         light: '#5dffb0' },
     warrior:   { name: 'The Held Door',     means: 'Nothing gets past',                light: '#d8ff5e' },
     leader:    { name: 'The Seven Branches', means: 'Seven hands, and one root',       light: '#ffe08a' },
+    wisdom:    { name: 'The Open Page',     means: 'There is always one more line',    light: '#d9fff0' },
 };
 
 const line = (b, wide, path) => { b.lineWidth = wide; b.beginPath(); path(); b.stroke(); };
@@ -84,6 +85,17 @@ const glyphs = {
         about(b, 7, () => { line(b, 0.045, () => { b.moveTo(0, -0.12); b.quadraticCurveTo(0.07, -0.3, 0, -0.46); }); leaf(b, -0.42, 0.24, 0.1); });
         round(b, 0, 0, 0.13);
     },
+
+    /* An open book that is also an eye. */
+    wisdom(b) {
+        twice(b, () => {
+            line(b, 0.05, () => { b.moveTo(0, -0.3); b.quadraticCurveTo(0.3, -0.42, 0.62, 0); b.quadraticCurveTo(0.3, 0.34, 0, 0.4); });
+            for (const y of [-0.12, 0.02, 0.16]) line(b, 0.024, () => { b.moveTo(0.27, y); b.lineTo(0.42 - Math.abs(y - 0.02) * 0.5, y); });
+        });
+        line(b, 0.03, () => { b.arc(0, 0.02, 0.19, 0, TAU); });
+        b.beginPath(); b.moveTo(0, -0.12); b.lineTo(0.05, 0.04); b.lineTo(0, 0.18); b.lineTo(-0.05, 0.04); b.fill();
+        for (let i = -3; i <= 3; i++) round(b, i * 0.13, -0.56 + Math.abs(i) * 0.045, i ? 0.026 : 0.04);
+    },
 };
 
 const rings = {
@@ -93,6 +105,7 @@ const rings = {
     law(b) { for (const turn of [0, Math.PI / 4]) { b.save(); b.rotate(turn); line(b, 0.028, () => b.rect(-0.62, -0.62, 1.24, 1.24)); b.restore(); } line(b, 0.02, () => b.arc(0, 0, 0.95, 0, TAU)); about(b, 8, () => { b.save(); b.translate(0, -0.95); b.rotate(Math.PI / 4); b.fillRect(-0.035, -0.035, 0.07, 0.07); b.restore(); }, Math.PI / 8); },
     guardian(b) { line(b, 0.03, () => { for (let i = 0; i <= 6; i++) { const turn = i / 6 * TAU + Math.PI / 6; b.lineTo(Math.cos(turn) * 0.9, Math.sin(turn) * 0.9); } }); line(b, 0.016, () => b.arc(0, 0, 0.74, 0, TAU)); about(b, 6, () => { round(b, 0, -0.88, 0.05); leaf(b, -0.76, -0.1, 0.04); }); about(b, 24, () => line(b, 0.016, () => { b.moveTo(0, -0.68); b.lineTo(0, -0.73); })); },
     warrior(b) { line(b, 0.03, () => b.arc(0, 0, 0.7, 0, TAU)); about(b, 16, (i) => { const long = i % 2 ? 0.14 : 0.27; b.beginPath(); b.moveTo(-0.055, -0.72); b.lineTo(0, -0.72 - long); b.lineTo(0.055, -0.72); b.fill(); }); },
+    wisdom(b) { line(b, 0.022, () => b.arc(0, 0, 0.72, 0, TAU)); line(b, 0.014, () => b.arc(0, 0, 0.96, 0, TAU)); about(b, 48, (i) => { if (i % 7 === 3) return; const long = 0.05 + (i * 37 % 5) * 0.022; line(b, 0.024, () => { b.moveTo(0, -0.78); b.lineTo(0, -0.78 - long); }); }); },
     leader(b) { line(b, 0.024, () => b.arc(0, 0, 0.74, 0, TAU)); line(b, 0.014, () => b.arc(0, 0, 0.8, 0, TAU)); about(b, 7, () => { b.beginPath(); b.moveTo(-0.13, -0.8); b.lineTo(-0.07, -0.9); b.lineTo(0, -0.99); b.lineTo(0.07, -0.9); b.lineTo(0.13, -0.8); b.fill(); }); about(b, 7, () => round(b, 0, -0.88, 0.028), Math.PI / 7); },
 };
 

@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { dice, drawn, glow } from './stage.js';
+import { gather } from './mason.js';
 
 /* The sky from top to bottom, the leaves and how many there are, the
    ground, and what is in the air. */
@@ -111,7 +112,7 @@ export function outside(x) {
 
     /* ---------------- the tree ---------------- */
 
-    const bark = plain('#15131a'), frost = plain('#e6eef8'), tips = [], branches = [], up = new THREE.Vector3(0, 1, 0);
+    const bark = plain('#15131a'), frost = plain('#e6eef8'), tips = [], up = new THREE.Vector3(0, 1, 0);
 
     const grow = (from, aim, long, thick, left) => {
         const to = from.clone().addScaledVector(aim, long), limb = new THREE.Mesh(new THREE.CylinderGeometry(thick * 0.62, thick, long, 7), bark), cap = new THREE.Mesh(new THREE.CylinderGeometry(thick * 0.5, thick * 0.8, long, 5), frost);
@@ -120,7 +121,6 @@ export function outside(x) {
         cap.position.copy(limb.position).add(new THREE.Vector3(0, thick * 0.55, 0));
         cap.quaternion.copy(limb.quaternion);
         group.add(limb, cap);
-        branches.push(cap);
 
         if (left === 0) { tips.push(to); return; }
         if (left < 3) tips.push(to);
@@ -159,6 +159,10 @@ export function outside(x) {
     const falling = new THREE.Points(air, new THREE.PointsMaterial({ color: '#ffffff', size: 0.075, transparent: true, opacity: 0.85 }));
     group.add(falling);
 
+    // A street is a lot of small things, and hardly any of them move.
+    gather(group, panes, [ground, road, path, roofs, frost]);
+    const snowy = group.children.filter(({ material }) => material === frost);
+
     let now = null;
 
     return {
@@ -181,7 +185,7 @@ export function outside(x) {
             roofs.color.set(roof);
             path.color.set(snow ? '#b9c6d8' : '#3a3d48');
             road.color.set(snow ? '#7d8a9f' : '#22252f');
-            for (const cap of branches) cap.visible = Boolean(snow);
+            for (const cap of snowy) cap.visible = Boolean(snow);
 
             leaves.count = Math.round(MOST * many);
             light.set(leaf[0]);

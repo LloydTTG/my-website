@@ -1,80 +1,76 @@
 /* ============================================================
    The rules of the opening, with nothing about how it looks.
 
-   It starts in `room`, the night before an exam, with seven books and
-   then one more. `arrive` is the way out of there. In `read` you are in
-   Sagacity, reading your way towards the sealed book. `ink` is what comes
-   out of it. In `mend` you type back what the Ink has taken.
+   It starts in `room`, which is a library, the night before an exam, with
+   seven books to find and then one more. `arrive` is the way out of there.
+   In `read` you are in Sagacity with Tara, looking for one book in three
+   crates, and there is nothing to earn and nothing to buy. `ink` is what comes
+   out of the wrong one, and writing it back out again, a line at a time. After
+   that it is `mend`, and all of Sagacity. The Archive is awake, and learns
+   things by itself, and learns more when you write.
 
-   What things are called, and what is said, is in script.txt.
+   What things are called, and what is said, is in script.txt. What is in
+   each crate is in search.js.
    ============================================================ */
 
-/* What keeps the Archive running. `price` grows by a fifth with each one. */
+/* What keeps the Archive running. Only the Quills write anything. Each of
+   the others changes the sum in a way that nothing else does, so none of
+   them is ever finished with.
+
+     Quills      write, a little each
+     Desks       make every Quill faster
+     Halls       repeat what you do by hand, and echo for a while after it
+     Catalogues  make every price climb more slowly
+     Orreries    are worth more, the more you have ever learnt
+
+   Every tenth of anything makes all of that kind a quarter stronger. `price` is the
+   first one, and `climb` what each one after it costs beside the last. */
 export const WORKS = [
-    { key: 'quills',     price: 15,     rate: 0.3 },
-    { key: 'desks',      price: 100,    rate: 2 },
-    { key: 'halls',      price: 750,    rate: 11 },
-    { key: 'catalogues', price: 5000,   rate: 55 },
-    { key: 'orreries',   price: 30000,  rate: 260 },
+    { key: 'quills',     price: 15,    climb: 1.18 },
+    { key: 'desks',      price: 120,   climb: 1.28 },
+    { key: 'halls',      price: 700,   climb: 1.38 },
+    { key: 'catalogues', price: 4500,  climb: 1.8 },
+    { key: 'orreries',   price: 26000, climb: 1.55},
 ];
 
-/* What there is to read at home. Every line pays a little, and the end of
-   a book pays the rest, always the same. */
-export const SHELF = [10, 15, 15, 20, 20, 25, 30], HOME_LINE = 2;
+export const TEN = 10;
 
-/* How fast you read, in words a minute, and what each step costs. The
-   first four belong to the night before the exam. */
-export const SPEEDS = [
-    { wpm: 340 },
-    { wpm: 420,  price: 40 },
-    { wpm: 520,  price: 80 },
-    { wpm: 640,  price: 110 },
-    { wpm: 780,  price: 140 },
-    { wpm: 950,  price: 900 },
-    { wpm: 1150, price: 4500 },
-    { wpm: 1400, price: 20000 },
-    { wpm: 1700, price: 90000 },
-];
+const QUILL = 0.5, DESK = 0.2, HALL_HAND = 0.02, HALL_ECHO = 0.06, FILED = 0.93, FILED_MOST = 0.3, ORRERY = 0.02;
 
-export const HOME = 4;                            // the last speed that can be had in the room
+/* How many there are on the reading list. */
+export const LIST = 7;
 
-const WORDS = 5.3;                                // in a line, more or less
+/* Each line in a row without a slip makes the next one worth more, and every
+   so many of them wake the Archive up for a while. */
+export const STREAK = 0.1, STREAK_MOST = 10, RUN = 5;
 
-/* Lines you read without stopping. Each one makes the next a little
-   quicker, until you are reading nearly twice as fast. */
-export const FLOW_MOST = 12, FLOWING = 0.8;
+/* How many crates there are to look through, and how many hands it takes to
+   hold that book shut. Your own is in the last crate, and so is that. */
+export const BOXES = 3, HANDS = 5;
 
-/* What the Archive holds out to you, always one of each. `each` is how
-   much a line is worth beside a line of the others, and `end` how much
-   finishing adds, as a share of all the lines. */
-export const KINDS = [
-    { key: 'slim',  each: 1,    end: 0.6, note: 'A quick one' },
-    { key: 'grand', each: 1.2,  end: 1,   note: 'Pays more at the end' },
-    { key: 'loose', each: 0.6,  end: 0.4, note: 'Wakes the Archive for 20 seconds' },
+/* What makes you better at it, and what each one costs. The names are in script.txt. */
+export const EYES = [
+    { },
+    { price: 6e4,   pays: 1.5 },
+    { price: 4e5,   forgives: 1 },
+    { price: 2.5e6, most: 15 },
+    { price: 1.5e7, rings: 2 },
+    { price: 1e8,   pays: 1.5 },
 ];
 
 export const AWAKE = 20, WAKING = 2;              // how long, and how much faster
 
-/* The goal: one book nobody has read, held shut by five clasps. Each one
-   costs Knowledge and makes everything a little better. The last lets you
-   open it. */
-export const CLASPS = [
-    { price: 1000 },
-    { price: 3500 },
-    { price: 11000 },
-    { price: 32000 },
-    { price: 75000 },
-];
+/* What the Archive has in it. All of it wakes up when the Ink has gone. */
+export const STOCK = [40, 20, 10, 4, 1];
 
-export const CLASP_GAIN = 1.4, NOTICED = 4;       // and how many volumes it takes before you are shown it
+/* It was built to hold everything there is, so it learns quickly. */
+const BUILT = 5.4;
 
-/* How many lines bring each work back, and how much better it is after. */
-export const NEEDS = [1, 1, 2, 2, 3], MENDED = 3;
-
-/* Typing. Finishing a line always pays in full, however long it takes:
-   so many seconds of Knowledge. Speed only ever adds to it. Speeds are in
-   words a minute, five letters to a word. */
-export const WORTH = 60;
+/* Typing. The Ink has been at a line, and you write all of it out again.
+   Finishing always pays in full, however long it takes: so many seconds of
+   Knowledge. It also sets the Halls echoing, which is most of what it is
+   for. Speeds are in words a minute, five letters to a word. */
+export const WORTH = 9, ECHO = 24, PLAIN = 250;
 
 /* The first steps are the big ones. Nobody needs to type like Randy. */
 export const BONUSES = [
@@ -88,41 +84,64 @@ export const BONUSES = [
 
 export const RECORD = 220;
 
-/* The First Quill is in eight pieces, and this is what it takes to shake
-   each of them loose. A torn line is
-   worth 1, and more if it was typed quickly. A volume is worth VOLUME, and
-   a long one twice that. Typing should stay a little ahead of reading. */
-export const GOLD = [2, 3, 3, 3, 4, 4, 5, 5], VOLUME = 0.35;
+/* How many lines it takes to get the Ink out. Each of them gives Tara some
+   light, and when there is enough of it, what is left over is the First
+   Quill. That makes everything better for as long as you have it. */
+export const LINES = 8, GOLD_GAIN = 1.25;
 
-/* The seven trials, in the order they are met in. Each of the Syntis hears
-   you once you have learnt so much since the last one. They take nothing,
-   so there is never a reason to stop spending. */
+/* The seven, each in a place of their own. `AFTER` is how many of the others
+   have to speak for you before the road there opens. The Medic finds you, and
+   she sends you to the Priestess. Then there are three to choose from. The
+   Leader is last. */
 export const TRIALS = ['medic', 'resource', 'priestess', 'law', 'guardian', 'warrior', 'leader'];
-export const HEARINGS = [1e6, 60e6, 180e6, 280e6, 450e6, 900e6, 2.6e9];
+export const AFTER = { medic: 0, priestess: 1, warrior: 2, resource: 2, law: 2, guardian: 5, leader: 6 };
 
-const BLOT_EVERY = 45, STITCH_EVERY = 30;         // blots landing, and your friend burning them off
-export const BLOT = 6;                            // presses to lift one by hand
+/* What the quill has to hold before it lights the next road, counted from the
+   last trial. It starts with enough for three, then for two more, and then
+   one at a time. Nothing is taken, so there is never a reason to stop
+   spending. These go by how many are behind you, and not by who is next. */
+export const HEARINGS = [0, 0, 0, 4e13, 0, 6e14, 4e15];
+
+/* The colosseum. Three duels, each the best of three lines, against people
+   who type a little slower than you usually do. `swing` is how uneven they
+   are: quick off the mark, or quick at the end. */
+export const RIVALS = [
+    { much: 0.74, swing: -0.5 },
+    { much: 0.84, swing: 0, pause: 0.3 },
+    { much: 0.92, swing: 0.45 },
+];
+
+/* And after that, the board. These never slow down for anybody. Each name
+   you pass makes the Archive a little faster for good. */
+export const BOARD = [30, 45, 60, 80, 100, 125, 150, 180, 220], BOARD_GAIN = 0.05;
+
+/* Everything that somebody on the road has given you is worth a little. */
+export const KEEPSAKE = 0.02;
+
+export const BLOT_EVERY = 26;                     // seconds between one stain and the next
 
 
 export const fresh = (now = Date.now()) => ({
-    version: 5,
+    version: 8,
     act: 'room',
     seen: {}, told: [],                           // the scenes you have sat through, and what has been said
-    shelf: SHELF.map(() => false),                // read at home
-    open: null,                                   // the book in your hands, and how far in you are
-    speed: 0, volumes: 0, awake: 0, start: 0,
+    list: Array.from({ length: LIST }, () => false), // found in the library
+    crate: 0,                                     // which of the crates you have got to
+    eye: 0, awake: 0,                             // how good you are at it, and how long the Archive is awake for
+    streak: 0, longest: 0,                        // how many lines in a row
     knowledge: 0, total: 0,
     byHand: 0, byArchive: 0,                      // where it has come from
     works: WORKS.map(() => 0),
-    read: 0, clasps: 0,
-    lines: 0, onWork: 0,                          // lines restored, and lines given to the work in hand
-    mended: WORKS.map(() => false),
+    lines: 0,                                     // how many you have written
     blots: WORKS.map(() => 0),
-    blotIn: BLOT_EVERY, stitchIn: STITCH_EVERY,
-    shine: 0, gold: 0,                            // on the way to a piece of the quill, and how many there are
-    place: 'archive', desk: 'type',               // where you are, once you can choose
+    blotIn: BLOT_EVERY, echo: 0,                  // until the next stain, and how long the Halls will go on
+    gold: 0,                                      // how much light there is, from 0 to 8, and then a quill
+    place: 'archive',                             // where you are, once you can choose
     since: 0,                                     // what you had learnt in all at the last trial
-    offered: 0, passed: 0,                        // trials you may take, and trials behind you
+    offered: 0, won: TRIALS.map(() => false),     // trials you may take, and those behind you
+    met: [], kept: [], rides: 0,                  // who has stopped the cart, and what they gave you
+    duels: 0, board: 0, eased: 0,                 // the colosseum, and how often you have lost there
+    pace: 0,                                      // how fast you usually type
     door: false,
     friend: false, best: 0, done: false, last: now,
 });
@@ -131,40 +150,77 @@ export const fresh = (now = Date.now()) => ({
 /* ---------------- how fast everything is ---------------- */
 
 /* Whether a trial has been passed, by name. */
-export const has = (state, name) => state.passed > TRIALS.indexOf(name);
+export const has = (state, name) => state.won[TRIALS.indexOf(name)] === true;
 
-const boost = (state) => CLASP_GAIN ** state.clasps * (has(state, 'resource') ? 2 : 1) * (has(state, 'warrior') ? 3 : 1) * (has(state, 'leader') ? 2 : 1);
+export const passed = (state) => state.won.filter(Boolean).length;
 
-export function workRate(state, i) {
-    const plain = state.works[i] * WORKS[i].rate * boost(state);
-    if (state.act !== 'mend') return plain;
+/* Whether there is a road to somebody yet. */
+/* Nobody is blessed by themselves. This is how many have to come with you. */
+export const COMPANY = 3;
 
-    return state.mended[i] && !state.blots[i] ? plain * MENDED : 0;
+export const accompanied = (state) => has(state, 'priestess') || state.kept.length >= COMPANY;
+
+export const reachable = (state, i) => passed(state) >= AFTER[TRIALS[i]] && (TRIALS[i] !== 'priestess' || accompanied(state));
+
+const boost = (state) => BUILT * (has(state, 'resource') ? 2 : 1) * (has(state, 'warrior') ? 3 : 1) * (has(state, 'leader') ? 2 : 1) * (1 + BOARD_GAIN * state.board) * (1 + KEEPSAKE * state.kept.length);
+
+/* Every tenth one helps the rest of them along. */
+export const TENTH = 1.25;
+export const doubled = (count) => TENTH ** Math.floor(count / TEN);
+
+/* A work that has a stain on it does nothing at all until it is seen to. */
+const strength = (state, i) => state.blots[i] ? 0 : state.works[i] * doubled(state.works[i]);
+
+/* What each kind is doing to the sum. */
+export const deskGain = (state) => 1 + DESK * strength(state, 1);
+export const handGain = (state) => 1 + HALL_HAND * strength(state, 2);
+export const echoGain = (state) => 1 + HALL_ECHO * strength(state, 2);
+export const orreryGain = (state) => 1 + ORRERY * strength(state, 4) * Math.log10(1 + state.total);
+
+export const quillGain = (state) => QUILL * strength(state, 0);
+
+/* What the Archive learns by itself, before anything passing. */
+export const steady = (state) => quillGain(state) * deskGain(state) * orreryGain(state) * boost(state) * GOLD_GAIN ** state.gold;
+
+export const rate = (state) => steady(state) * (state.awake > 0 ? WAKING : 1) * (state.echo > 0 ? echoGain(state) : 1);
+
+/* A line is measured against the Archive as it runs without any stains, so
+   that a bad moment never spoils a good one. */
+const clean = (state) => ({ ...state, blots: state.blots.map(() => 0) });
+
+/* Everything that you have got better at, up to now. */
+const learnt = (state, what, spare) => EYES.slice(0, state.eye + 1).findLast((one) => one[what] !== undefined)?.[what] ?? spare;
+
+export const streakMost = (state) => learnt(state, 'most', STREAK_MOST);
+export const streakGain = (state) => 1 + STREAK * Math.min(state.streak, streakMost(state));
+
+/* The Catalogues file things where they will be found, so that every price
+   climbs more slowly than it did. They cannot do it for themselves. */
+export const climb = (state, i) => WORKS[i].key === 'catalogues' ? WORKS[i].climb : 1 + (WORKS[i].climb - 1) * (1 - FILED_MOST * (1 - FILED ** strength(state, 3)));
+
+export const priceOf = (state, i) => Math.ceil(WORKS[i].price * climb(state, i) ** state.works[i] * (has(state, 'law') ? 2 / 3 : 1));
+
+/* What a good many of them would come to. */
+export function bulk(state, i, many) {
+    const step = climb(state, i);
+    let sum = 0, next = priceOf(state, i);
+    for (let n = 0; n < many; n++) { sum += next; next = Math.ceil(next * step); }
+
+    return sum;
 }
 
-export const rate = (state) => WORKS.reduce((sum, _, i) => sum + workRate(state, i), 0) * (state.awake > 0 ? WAKING : 1);
+/* And how many you can have. */
+export function several(state, i, most) {
+    const step = climb(state, i), first = priceOf(state, i);
+    let sum = 0, many = 0, next = first;
 
-/* What a line is measured against: the Archive as it would run without
-   any blots, so that a bad moment never spoils a good line. */
-const fullRate = (state) => WORKS.reduce((sum, one, i) => sum + state.works[i] * one.rate * boost(state) * (state.mended[i] ? MENDED : 1), 0);
+    while (many < most && sum + next <= state.knowledge) { sum += next; many += 1; next = Math.ceil(next * step); }
 
-export const readWorth = (state) => (3 * CLASP_GAIN ** state.clasps + fullRate(state) * (state.act === 'mend' ? 0.9 : 0.16)) * (has(state, 'priestess') ? 3 : 1);
-
-export const lineTime = (state, flow = 0) => 60 * WORDS / SPEEDS[state.speed].wpm / (1 + FLOWING * flow / FLOW_MOST);
-
-export const linePay = (state, { from, i }) => from === 'shelf' ? HOME_LINE : from === 'volume' ? readWorth(state) * KINDS[i].each : 0;
-
-/* What you get on top for reading to the end. */
-export const endPay = (state, { from, i }, lines) => from === 'shelf' ? SHELF[i] : from === 'volume' ? linePay(state, { from, i }) * lines * KINDS[i].end : 0;
-
-export const priceOf = (state, i) => Math.ceil(WORKS[i].price * 1.2 ** state.works[i] * (has(state, 'law') ? 2 / 3 : 1));
-
-/* The next way to read faster, if there is one here. */
-export function faster(state) {
-    if (state.act === 'room' && state.speed >= HOME) return null;
-
-    return SPEEDS[state.speed + 1] ?? null;
+    return { sum, many };
 }
+
+/* The next way to get better at it, if there is one. */
+export const sharper = (state) => EYES[state.eye + 1] ?? null;
 
 function learn(state, amount, by) {
     state.knowledge += amount;
@@ -175,117 +231,97 @@ function learn(state, amount, by) {
 
 /* ---------------- things you do ---------------- */
 
-/* One line, read to the end. */
-export function readLine(state) {
-    const worth = linePay(state, state.open);
-    learn(state, worth, 'byHand');
-    state.read += 1;
-    state.open.line += 1;
-    return worth;
+/* A slip of the finger, and how many there have been in this line. Gives back
+   whether it was let go. */
+export function miss(state, slips = 1) {
+    if (slips <= learnt(state, 'forgives', 0)) return true;
+
+    state.streak = 0;
+    return false;
 }
 
-/* And one book. */
-export function finishBook(state, lines) {
-    const { from, i } = state.open, worth = endPay(state, state.open, lines);
-
-    if (from === 'shelf') state.shelf[i] = true;
-    if (from === 'volume') {
-        state.volumes += 1;
-        if (KINDS[i].key === 'loose') state.awake = AWAKE;
-        if (state.act === 'mend') shine(state, VOLUME * (KINDS[i].key === 'grand' ? 2 : 1));
-    }
-
-    state.open = null;
-    learn(state, worth, 'byHand');
-    return worth;
-}
-
-/* What you have learnt is still yours, even what you spent. */
+/* What you know is yours to keep, wherever you learnt it. */
 export function leaveHome(state) {
-    state.open = null;
-    state.start = state.knowledge = state.total;
+    state.list = state.list.map(() => true);
     state.act = 'arrive';
 }
 
-export function undoClasp(state) {
-    const next = CLASPS[state.clasps];
-    if (!next || state.act !== 'read' || state.knowledge < next.price) return false;
-
-    state.knowledge -= next.price;
-    state.clasps += 1;
-    return true;
+/* The Ink has gone, and everything that was underneath it wakes up. */
+export function wake(state) {
+    state.works = STOCK.map((many, i) => Math.max(many, state.works[i]));
+    state.blots = WORKS.map(() => 0);
+    state.gold = LINES;
 }
 
 export const known = (state, i) => i === 0 || state.works[i] > 0 || state.works[i - 1] > 0;
 
-export const open = (state, i) => state.act !== 'mend' || state.mended[i];
-
 export function buy(state, i) {
     const price = priceOf(state, i);
-    if (!known(state, i) || !open(state, i) || state.knowledge < price) return false;
+    if (!known(state, i) || state.knowledge < price) return false;
 
     state.knowledge -= price;
     state.works[i] += 1;
-    if (state.act === 'mend') state.mended[i] = true;
     return true;
 }
 
-export function readFaster(state) {
-    const next = faster(state);
+export function sharpen(state) {
+    const next = sharper(state);
     if (!next || state.knowledge < next.price) return false;
 
     state.knowledge -= next.price;
-    state.speed += 1;
+    state.eye += 1;
     return true;
 }
 
-export function lift(state, i) {
-    if (state.blots[i] > 0) state.blots[i] -= 1;
-}
-
-
-/* ---------------- the First Quill, and the trials ---------------- */
-
-/* Moves you towards the next piece of the quill. */
-function shine(state, amount) {
-    if (state.gold >= GOLD.length || mending(state) >= 0) return;
-
-    state.shine += amount;
-
-    if (state.shine >= GOLD[state.gold]) {
-        state.shine = 0;
-        state.gold += 1;
-        state.since = state.total;
-    }
-}
+/* ---------------- the trials ---------------- */
 
 /* How far you are from being heard, from 0 to 1, and how much is left. */
-export const heard = (state) => state.offered > state.passed || !HEARINGS[state.passed] ? 1 : Math.min(1, (state.total - state.since) / HEARINGS[state.passed]);
+export const heard = (state) => state.offered > passed(state) || !HEARINGS[passed(state)] ? 1 : Math.min(1, (state.total - state.since) / HEARINGS[passed(state)]);
 
-export const unheard = (state) => heard(state) >= 1 ? 0 : HEARINGS[state.passed] - (state.total - state.since);
+export const unheard = (state) => heard(state) >= 1 ? 0 : HEARINGS[passed(state)] - (state.total - state.since);
 
 /* Only once for each. You can fail as often as you like after that. */
 export function offerFor(state) {
-    if (state.offered > state.passed || !HEARINGS[state.passed] || heard(state) < 1) return false;
+    if (state.offered > passed(state) || passed(state) >= TRIALS.length || heard(state) < 1) return false;
 
-    state.offered = state.passed + 1;
+    state.offered = passed(state) + 1;
     return true;
 }
 
-export function pass(state) {
-    if (state.offered <= state.passed) return;
+/* The Medic speaks for all of her patients. */
+/* What the carriage costs, once: about five lines. */
+export const fareOf = (state) => { state.fare ||= Math.ceil(lineWorth(state) * 5 / 50000) * 50000; return state.fare; };
 
-    state.passed += 1;
+/* The clinic takes whatever there is. */
+export function settle(state) {
+    state.knowledge = 0;
+    state.fare = 0;
+    state.seen.fare = false;
+}
+
+export function payFare(state) {
+    if (state.seen.fare || state.knowledge < fareOf(state)) return false;
+
+    state.knowledge -= state.fare;
+    state.seen.fare = true;
+    return true;
+}
+
+export function cured(state) {
+    state.won[TRIALS.indexOf('medic')] = true;
+    state.offered = Math.max(state.offered, passed(state));
     state.since = state.total;
-    if (has(state, 'medic')) state.blots = state.blots.map(() => 0);
+}
+
+export function pass(state, i) {
+    if (state.won[i]) return;
+
+    state.won[i] = true;
+    state.since = state.total;
 }
 
 
 /* ---------------- typing ---------------- */
-
-/* The work the next line goes towards: the first that is still under
-   the Ink. Anything you never had needs no mending. */
-export const mending = (state) => state.works.findIndex((count, i) => count > 0 && !state.mended[i]);
 
 export const speedOf = (letters, seconds) => seconds > 0 ? (letters - 1) / 5 / (seconds / 60) : 0;
 
@@ -293,67 +329,71 @@ export const speedOf = (letters, seconds) => seconds > 0 ? (letters - 1) / 5 / (
 export const bonusFor = (speed, ease = 1) => BONUSES.findLast((one) => speed >= one.speed * (one.speed === RECORD ? 1 : ease)) ?? null;
 
 /* What you write with the First Quill is worth half as much again. */
-export const quilled = (state) => state.gold >= GOLD.length;
+export const quilled = (state) => state.gold >= LINES;
 
-export const lineWorth = (state) => Math.max(50, fullRate(state) * WORTH) * (has(state, 'medic') ? 1.5 : 1) * (quilled(state) ? 1.5 : 1);
+export const lineWorth = (state) => Math.max(PLAIN, steady(clean(state)) * WORTH) * handGain(state) * (quilled(state) ? 1.5 : 1) * EYES.slice(0, state.eye + 1).reduce((all, one) => all * (one.pays ?? 1), 1);
 
-/* A line has been typed to the end. */
-export function restore(state, speed, ease) {
-    const i = mending(state), worth = lineWorth(state), bonus = bonusFor(speed, ease), extra = bonus ? worth * bonus.more * (has(state, 'guardian') ? 2 : 1) : 0;
+/* How long the Halls go on for after a repair. */
+export const echoFor = (state, bonus) => ECHO * learnt(state, 'rings', 1) * (has(state, 'medic') ? 2 : 1) * (1 + (bonus?.more ?? 0) * 0.5);
+
+/* Which work has a stain on it, if any. */
+export const needy = (state) => state.blots.findIndex(Boolean);
+
+/* How fast somebody across the sand from you types. They are quicker when
+   you are, and go a little easier each time that they beat you. */
+export const rivalPace = (state, i) => Math.max(9, (state.pace || state.best * 0.7 || 30) * RIVALS[i].much * 0.93 ** state.eased);
+
+/* Remembers your usual speed, and not your best. */
+export function keepPace(state, speed) {
+    if (speed > 0) state.pace = state.pace ? state.pace * 0.75 + speed * 0.25 : speed;
+}
+
+/* A line has been written out. */
+export function restore(state, speed, ease, slips = 0) {
+    const i = needy(state), worth = lineWorth(state) * streakGain(state), bonus = bonusFor(speed, ease), extra = bonus ? worth * bonus.more * (has(state, 'guardian') ? 2 : 1) : 0;
 
     learn(state, worth + extra, 'byHand');
     state.lines += 1;
     state.best = Math.max(state.best, Math.round(speed));
+    keepPace(state, Math.min(speed, RECORD));
 
-    let back = null;
+    // A run of them, and the whole place sits up.
+    const held = slips <= learnt(state, 'forgives', 0);
+    state.streak = held ? state.streak + 1 : 0;
+    state.longest = Math.max(state.longest, state.streak);
+    const woke = held && state.streak % RUN === 0 && state.act === 'mend';
+    if (woke) state.awake = AWAKE;
 
-    if (i >= 0) {
-        state.onWork += 1;
+    if (i >= 0) state.blots[i] = 0;
+    if (state.act === 'mend') state.echo = Math.max(state.echo, echoFor(state, bonus));
 
-        if (state.onWork >= NEEDS[i]) {
-            state.mended[i] = true;
-            state.onWork = 0;
-            back = i;
-        }
-
-        // The rest of the works open up along with the last of yours.
-        if (mending(state) < 0) state.mended = state.mended.map(() => true);
-    } else shine(state, 1 + (bonus?.more ?? 0) * 0.5);
-
-    return { worth, bonus, extra, back, on: i };
+    return { worth, bonus, extra, on: i, woke };
 }
 
 
 /* ---------------- time passing ---------------- */
 
 export function advance(state, seconds, away = false) {
-    // A loose page only keeps the Archive awake for so long.
-    const woken = Math.min(state.awake, seconds);
-    learn(state, rate(state) * woken, 'byArchive');
-    state.awake -= woken;
-    learn(state, rate(state) * (seconds - woken), 'byArchive');
+    // A run of clean lines keeps the Archive awake for so long, and the Halls echo for so long.
+    let left = seconds;
 
-    if (state.act !== 'mend') return;
-
-    // The Ink never lands while you are away.
-    if (!away && !has(state, 'medic')) {
-        state.blotIn -= seconds;
-
-        if (state.blotIn <= 0) {
-            state.blotIn = BLOT_EVERY;
-            const clean = state.works.map((_, i) => i).filter((i) => state.works[i] && state.mended[i] && !state.blots[i]);
-            if (clean.length > 1) state.blots[clean[Math.floor(Math.random() * clean.length)]] = BLOT;
-        }
+    while (left > 0) {
+        const step = Math.min(left, state.awake > 0 ? state.awake : Infinity, state.echo > 0 ? state.echo : Infinity);
+        learn(state, rate(state) * step, 'byArchive');
+        state.awake = Math.max(0, state.awake - step);
+        state.echo = Math.max(0, state.echo - step);
+        left -= step;
     }
 
-    if (state.friend && state.blots.some(Boolean)) {
-        state.stitchIn -= seconds;
+    // One stain at a time, and never while you are away or somewhere else.
+    if (state.act !== 'mend' || away || state.place !== 'archive' || state.blots.some(Boolean)) return;
 
-        if (state.stitchIn <= 0) {
-            state.stitchIn = STITCH_EVERY;
-            state.blots[state.blots.findIndex(Boolean)] = 0;
-        }
-    } else state.stitchIn = STITCH_EVERY;
+    state.blotIn -= seconds;
+    if (state.blotIn > 0) return;
+
+    state.blotIn = BLOT_EVERY;
+    const some = state.works.map((_, i) => i).filter((i) => state.works[i]);
+    if (some.length) state.blots[some[Math.floor(Math.random() * some.length)]] = 1;
 }
 
 
@@ -368,35 +408,75 @@ export function unpack(text, now = Date.now()) {
         return null;
     }
 
-    if (raw?.version !== 5) return null;
+    if (![5, 6, 7, 8].includes(raw?.version)) return null;
 
     const state = fresh(now), number = (value, spare = 0) => Number.isFinite(value) && value >= 0 ? value : spare;
 
-    for (const key of ['knowledge', 'total', 'byHand', 'byArchive', 'read', 'volumes', 'awake', 'start', 'lines', 'onWork', 'blotIn', 'stitchIn', 'best', 'shine', 'since']) state[key] = number(raw[key], state[key]);
+    for (const key of ['knowledge', 'total', 'byHand', 'byArchive', 'streak', 'longest', 'awake', 'lines', 'blotIn', 'echo', 'best', 'since', 'pace']) state[key] = number(raw[key], state[key]);
 
     state.works = WORKS.map((_, i) => Math.floor(number(raw.works?.[i])));
-    state.mended = WORKS.map((_, i) => raw.mended?.[i] === true);
-    state.blots = WORKS.map((_, i) => Math.min(BLOT, Math.floor(number(raw.blots?.[i]))));
-    state.clasps = Math.min(CLASPS.length, Math.floor(number(raw.clasps)));
-    state.shelf = SHELF.map((_, i) => raw.shelf?.[i] === true);
-    state.speed = Math.min(SPEEDS.length - 1, Math.floor(number(raw.speed)));
+    state.blots = WORKS.map((_, i) => raw.blots?.[i] ? 1 : 0);
+    state.crate = Math.min(BOXES - 1, Math.floor(number(raw.crate)));
+    state.list = state.list.map((_, i) => raw.list?.[i] === true);
+    state.eye = Math.min(EYES.length - 1, Math.floor(number(raw.eye)));
     state.awake = Math.min(AWAKE, state.awake);
     state.act = ['room', 'arrive', 'read', 'ink', 'mend'].includes(raw.act) ? raw.act : 'room';
 
-    // The book you had open, as long as it still belongs where you are.
-    const { from, i, line } = raw.open ?? {}, held = { from, i: Math.floor(number(i)), line: Math.floor(number(line)) };
-    const fits = (state.act === 'room' && ((from === 'shelf' && held.i < SHELF.length && !state.shelf[held.i]) || (from === 'strange' && state.shelf.every(Boolean)))) || ((state.act === 'read' || state.act === 'mend') && from === 'volume' && held.i < KINDS.length);
-    if (fits) state.open = held;
     state.friend = raw.friend === true;
     state.told = Array.isArray(raw.told) ? raw.told.filter((one) => typeof one === 'string').slice(0, 200) : [];
-    state.seen = Object.fromEntries(['waking', 'arriving', 'outlander', 'gold', 'eight', 'seat', 'door'].map((name) => [name, raw.seen?.[name] === true]));
+    state.seen = Object.fromEntries(['waking', 'phone', 'more', 'yours', 'nobody', 'eight', 'note', 'hospital', 'seat', 'door', 'roads', 'fare', 'colosseum', 'stands', 'square', 'together'].map((name) => [name, raw.seen?.[name] === true]));
     state.done = raw.done === true;
-    state.gold = Math.min(GOLD.length, Math.floor(number(raw.gold)));
-    state.passed = Math.min(TRIALS.length, Math.floor(number(raw.passed)));
-    state.offered = Math.min(TRIALS.length, Math.max(state.passed, Math.floor(number(raw.offered))));
+
+    // The carriage used to be free, and nobody who has been on it has to pay now.
+    if (state.seen.roads && raw.seen?.fare === undefined) state.seen.fare = true;
+    state.fare = number(raw.fare);
+
+    // It used to begin in a bedroom, and books used to be read a line at a time.
+    if (raw.version === 5) {
+        if (state.act === 'room') state.seen.waking = false;
+        else state.list = state.list.map(() => true);
+
+        state.eye = Math.min(EYES.length - 1, Math.max(0, Math.floor(number(raw.speed)) - 4));
+    }
+
+    // There used to be a real Guardian at the door, and only one shelf. After
+    // that there were crates to buy. It is told from the start of that now.
+    if (raw.version < 7) state.seen.more = false;
+
+    if (raw.version < 8 && ['read', 'ink'].includes(state.act)) {
+        const { list, seen } = state, again = fresh(now);
+        Object.assign(state, again, { act: 'arrive', list, seen: { waking: true, phone: seen.phone, more: true } });
+    }
+
+    state.gold = Math.min(LINES, Math.floor(number(raw.gold)));
+
+    // Older saves only counted, because everybody was met in the same order.
+    state.won = TRIALS.map((_, i) => Array.isArray(raw.won) ? raw.won[i] === true : i < number(raw.passed));
+    if (state.won.at(-1) && passed(state) < TRIALS.length) state.won[TRIALS.length - 1] = false;
+    if (passed(state) === TRIALS.length) state.seen.roads = true;
+    state.door = state.seen.door && passed(state) === TRIALS.length;
+    state.offered = Math.min(TRIALS.length, Math.max(passed(state), Math.floor(number(raw.offered))));
+    state.met = Array.isArray(raw.met) ? raw.met.filter((one) => typeof one === 'string').slice(0, 40) : [];
+    state.kept = Array.isArray(raw.kept) ? raw.kept.filter((one) => typeof one === 'string').slice(0, 40) : [];
+    state.rides = Math.floor(number(raw.rides));
+
+    // Nobody used to have to go to hospital, and the Leader used to come first.
+    state.seen.hospital = has(state, 'medic') && quilled(state);
+    state.seen.seat = has(state, 'leader');
+    state.duels = has(state, 'warrior') ? RIVALS.length : Math.min(RIVALS.length, Math.floor(number(raw.duels)));
+    state.board = Math.min(BOARD.length, Math.floor(number(raw.board)));
+    state.eased = Math.min(8, Math.floor(number(raw.eased)));
     state.since = Math.min(state.since, state.total);
-    state.place = raw.place === 'seat' && state.gold >= GOLD.length ? 'seat' : 'archive';
-    state.desk = raw.desk === 'read' ? 'read' : 'type';
+    state.place = ['seat', 'land'].includes(raw.place) && state.seen.hospital ? raw.place : 'archive';
+
+    // There used to be a great deal more to do before you got out of there.
+    if (state.act === 'mend' && !state.seen.hospital && !(quilled(state) && state.seen.eight)) {
+        Object.assign(state, { act: 'ink', friend: true, gold: Math.min(LINES - 1, state.gold) });
+        state.seen.eight = false;
+    }
+
+    // The hall is only for the last door.
+    if (state.place === 'seat' && (state.door || passed(state) < TRIALS.length)) state.place = 'land';
     state.last = Math.min(number(raw.last, now), now);
     return state;
 }

@@ -38,20 +38,26 @@ export class Line {
 
     get speed() { return this.typed > 1 ? speedOf(this.typed, (performance.now() - this.began) / 1000) : 0; }
 
-    start(text) {
+    /* `only` picks out some of the words by number. The others are there to be
+       read, and do not have to be typed. `under` are the ones with Ink on. */
+    start(text, only = null, under = only ?? []) {
+        const words = text.split(' '), asked = (i) => !only || only.includes(i), last = only ? Math.max(...only) : words.length - 1;
+        text = words.filter((_, i) => asked(i)).join(' ');
         this.text = text;
         this.typed = this.slips = 0;
         this.began = 0;
         this.box.value = '';
         this.box.maxLength = text.length + 8;
-        this.box.setAttribute('aria-label', `Type this line: ${text}`);
+        this.box.setAttribute('aria-label', `Type ${only ? 'these words' : 'this line'}: ${text}`);
 
         // Each word stays in one piece when the line wraps.
-        this.words.replaceChildren(...text.split(' ').flatMap((word, i, all) => {
+        this.words.replaceChildren(...words.flatMap((word, i) => {
             const whole = document.createElement('span');
-            whole.className = 'word';
-            whole.append(...[...word, ...(i < all.length - 1 ? [' '] : [])].map((letter) => Object.assign(document.createElement('i'), { textContent: letter === ' ' ? '\u00a0' : letter })));
-            return [whole, document.createTextNode('\u200b')];
+            whole.className = asked(i) ? under.includes(i) ? 'word taken' : 'word' : 'word safe';
+            if (!asked(i)) { whole.textContent = `${word}\u00a0`; return [whole, document.createTextNode('\u200b')]; }
+
+            whole.append(...[...word, ...(i < last ? [' '] : [])].map((letter) => Object.assign(document.createElement('i'), { textContent: letter === ' ' ? '\u00a0' : letter })));
+            return [whole, document.createTextNode(i === last && i < words.length - 1 ? ' ' : '\u200b')];
         }));
 
         this.letters = [...this.words.querySelectorAll('i')];
@@ -108,5 +114,6 @@ export class Line {
 
     mark() {
         this.letters.forEach((letter, i) => { letter.className = i < this.typed ? 'in' : i === this.typed ? 'now' : ''; });
+        for (const word of this.words.querySelectorAll('.taken')) word.classList.toggle('back', word.lastElementChild.className === 'in');
     }
 }

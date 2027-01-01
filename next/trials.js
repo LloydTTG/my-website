@@ -23,41 +23,58 @@ const MADE = {
 };
 
 
-/* Not a trial. This is them putting you out, and you writing back. */
+/* A duel, on the sand. The same line for both of you, best of three. */
+MADE.duel = [{ lines: 3, race: true }];
+
+/* Something that somebody asks you to write. */
+MADE.write = [{ given: 1 }];
+
+/* Not a trial. This is her putting you out, and you writing back. */
 MADE.outcast = [{ defy: 3, chase: [11, 13, 15] }];
 
 const LIVES = { resource: 3, law: 5, guardian: 6, leader: 6 };
 
 export class Trial {
-    constructor(box, { ease, words, onWin, onLose, onFeel = () => {} }) {
+    constructor(box, { ease, words, onWin, onLose, onFeel = () => {}, onRace = () => {}, onLine = () => {} }) {
         this.box = box;
         this.ease = ease;
         this.words = words;
         this.usual = { onWin, onLose };
         this.onFeel = onFeel;
+        this.onRace = onRace;
+        this.onLine = onLine;
+        this.tracks = box.querySelector('.race');
         this.bar = box.querySelector('.measure i');
         this.left = box.querySelector('.left-over');
         this.on = false;
 
         this.line = new Line(box.querySelector('.slate'), {
             onLetter: (far, more) => { this.light = Math.min(12, this.light + more * 0.95); },
-            onDone: () => this.next(),
+            onDone: (speed) => { this.onLine(speed); if (this.rival) this.point(true); else this.next(); },
             onSlip: () => this.slip(),
         });
     }
 
-    start(kind, seed = 0, ends = this.usual) {
+    /* `rival` is who you are racing, if anybody: a name, words a minute, how
+       uneven they are, and whether they stop between words. */
+    start(kind, seed = 0, ends = this.usual, rival = null, given = '') {
         this.kind = kind;
         this.ends = ends;
+        this.rival = rival;
+        this.score = [0, 0];
+        this.tracks.hidden = !rival;
+        if (rival) this.tracks.querySelector('.them b').textContent = rival.name;
         this.lives = LIVES[kind] ?? Infinity;
         this.rounds = [];
         let at = seed * 5;
 
-        for (const { lines = 0, short = 0, words = 0, defy = 0, ...rules } of MADE[kind]) {
-            const from = defy ? this.words.defy : lines ? this.words.torn : short ? this.words.short : this.words.single, many = defy || lines || short || words;
+        for (const { lines = 0, short = 0, words = 0, defy = 0, given: asked = 0, ...rules } of MADE[kind]) {
+            const from = asked ? [given] : defy ? this.words.defy : lines ? this.words.torn : short ? this.words.short : this.words.single, many = asked || defy || lines || short || words;
             for (let i = 0; i < many; i++) { this.rounds.push({ text: from[at % from.length], rules, i, of: many }); at += 1; }
         }
 
+        // Nobody can write nothing.
+        this.rounds = this.rounds.filter(({ text }) => text);
         this.round = -1;
         this.on = true;
         this.next();
@@ -77,12 +94,24 @@ export class Trial {
         this.begin();
     }
 
+    /* Somebody has got to the end of the line first. */
+    point(mine) {
+        this.score[mine ? 0 : 1] += 1;
+        this.resting = 1.1;
+        this.line.clear();
+        this.draw();
+        this.box.classList.remove('point-me', 'point-them');
+        void this.box.offsetWidth;
+        this.box.classList.add(mine ? 'point-me' : 'point-them');
+        this.onRace(mine ? 1 : 0, mine ? 0 : 1);
+    }
+
     begin() {
         const { text, rules, i, of } = this.rounds[this.round];
         this.line.start(text);
         this.line.focus();
         this.box.dataset.rule = rules.quick ? 'word' : 'line';
-        this.time = 0;
+        this.time = this.theirs = this.halted = this.resting = 0;
         this.light = 10;
         this.behind = -13;                        // how far along the line the Ink is
         this.shown = rules.shut ? 1.4 + text.length * 0.085 / this.ease : 0;
@@ -117,8 +146,30 @@ export class Trial {
         this.time += dt;
         this.peek = Math.max(0, this.peek - dt);
 
+        // Between lines, while the crowd has its say.
+        if (this.resting > 0) {
+            this.resting -= dt;
+            if (this.resting > 0) return;
+
+            if (this.score[0] > 1) { this.stop(); this.ends.onWin(); return; }
+            if (this.score[1] > 1) { this.lose(); return; }
+
+            this.next();
+            return;
+        }
+
         // Nothing presses you until you have begun.
         const begun = this.line.typed > 0;
+
+        if (rules.race && begun) {
+            const { wpm, swing = 0, pause = 0 } = this.rival, all = this.line.text.length, was = Math.floor(this.theirs);
+            if (this.halted > 0) this.halted -= dt;
+            else this.theirs += LETTERS(wpm) * (1 + swing * (this.theirs / all * 2 - 1)) * dt;
+
+            if (pause && Math.floor(this.theirs) > was && this.line.text[was] === ' ') this.halted = pause * 40 / Math.max(20, wpm);
+            if (this.theirs >= all) { this.point(false); return; }
+        }
+
         if (rules.candle && begun) { this.light -= rules.candle * this.ease * dt; if (this.light <= 0) { this.lose(); return; } }
         if (rules.chase && begun) { this.behind += this.pace * dt; if (this.behind >= this.line.typed) { this.lose(); return; } }
 
@@ -134,7 +185,20 @@ export class Trial {
     }
 
     draw() {
-        const { rules, i, of } = this.rounds[this.round], { typed, letters } = this.line, hidden = Boolean(rules.shut) && this.time > this.shown;
+        const { rules, i, of } = this.rounds[this.round];
+
+        if (rules.race) {
+            const all = this.line.text.length || 1, mine = this.resting > 0 ? 0 : this.line.typed / all, other = this.resting > 0 ? 0 : this.theirs / all, at = Math.floor(this.theirs);
+            if (this.resting <= 0) this.line.letters.forEach((letter, n) => { letter.toggleAttribute('data-rival', n === at && this.theirs > 0); letter.toggleAttribute('data-theirs', n < at); });
+            this.tracks.querySelector('.you i').style.transform = `scaleX(${mine.toFixed(3)})`;
+            this.tracks.querySelector('.them i').style.transform = `scaleX(${Math.min(1, other).toFixed(3)})`;
+            for (const [who, points] of [['you', this.score[0]], ['them', this.score[1]]]) this.tracks.querySelector(`.${who} em`).textContent = points === 1 ? '1 line' : points ? `${points} lines` : '';
+            this.left.textContent = `First to two lines. ${this.rival.name} ${this.rival.many ? 'type' : 'types'} at about ${Math.round(this.rival.wpm)} words a minute`;
+            if (this.resting <= 0) this.onRace(mine, other);
+            return;
+        }
+
+        const { typed, letters } = this.line, hidden = Boolean(rules.shut) && this.time > this.shown;
 
         letters.forEach((letter, n) => {
             const ahead = n - typed;
@@ -148,6 +212,8 @@ export class Trial {
         const close = 1 - Math.max(0, Math.min(1, measure));
         this.onFeel((this.round + typed / letters.length) / this.rounds.length, rules.quick || rules.candle || rules.chase ? close : 0);
         this.box.classList.toggle('near-end', Boolean(rules.quick || rules.candle || rules.chase) && measure < 0.3);
+
+        if (this.kind === 'write') { this.left.textContent = ''; return; }
 
         const lives = Number.isFinite(this.lives) ? `, ${this.lives} ${this.lives === 1 ? 'mistake' : 'mistakes'} left` : '';
         this.left.textContent = `${rules.quick ? 'Word' : 'Line'} ${i + 1} of ${of}${MADE[this.kind].length > 1 ? `, part ${MADE[this.kind].findIndex((one) => one.quick === rules.quick && one.shut === rules.shut && one.candle === rules.candle) + 1} of ${MADE[this.kind].length}` : ''}${lives}`;

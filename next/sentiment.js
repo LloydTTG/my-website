@@ -4,6 +4,8 @@
    ============================================================ */
 
 import * as THREE from 'three';
+import { crown, leafSkin, trunk } from './land.js';
+import { quality } from './quality.js';
 import { dice, discard, drawn, ease, glow, halo } from './stage.js';
 
 const TAU = Math.PI * 2;
@@ -73,12 +75,13 @@ export function sentiment() {
 
     // Red trees, wherever there is room for one.
     const trees = []; for (let i = 0; i < 330; i++) { const x = -70 + roll() * 150, z = -26 - roll() * 95, y = high(x, z); if (y > -3.6 && y < 20) trees.push([x, y, z, 0.8 + roll() * 0.9]); }
-    many(new THREE.CylinderGeometry(0.1, 0.18, 2, 5).translate(0, 1, 0), skin('#3a1a1c'), trees.length, (o, i) => { const [x, y, z, big] = trees[i]; o.position.set(x, y, z); o.scale.setScalar(big); });
-    many(new THREE.IcosahedronGeometry(1, 1), skin('#ffffff', { flatShading: true }), trees.length * 3, (o, i) => { const [x, y, z, big] = trees[Math.floor(i / 3)]; o.position.set(x + (roll() - 0.5) * 1.3 * big, y + (2.2 + roll() * 0.9) * big, z + (roll() - 0.5) * 1.3 * big); o.scale.setScalar((0.75 + roll() * 0.5) * big); return `hsl(${348 + roll() * 24}, ${66 + roll() * 20}%, ${36 + roll() * 20}%)`; });
+    const leaves = leafSkin(0.02), low = quality.level === 'low';
+    many(trunk(1.5), skin('#3a1a1c'), trees.length, (o, i) => { const [x, y, z, big] = trees[i]; o.position.set(x, y, z); o.scale.setScalar(big); });
+    many(crown(low ? 8 : 14, { size: 1.8, low: 1.5 }), leaves, trees.length, (o, i) => { const [x, y, z, big] = trees[i]; o.position.set(x, y, z); o.rotation.y = roll() * TAU; o.scale.setScalar(big * 1.05); return `hsl(${i % 4 ? 344 + roll() * 16 : 326 + roll() * 14}, 100%, ${i % 4 ? 60 + roll() * 14 : 76 + roll() * 8}%)`; });
 
     /* ---------------- the palace ---------------- */
 
-    const palace = new THREE.Group(), pale = skin('#ffe4d6', { roughness: 0.5 }), roof = skin('#8a1430', { roughness: 0.45 }), gold = skin('#ffc24d', { metalness: 0.75, roughness: 0.3 }), lit = new THREE.MeshBasicMaterial({ color: '#ffd28a', fog: false });
+    const palace = new THREE.Group(), pale = skin('#ffe4d6', { roughness: 0.5 }), roof = skin('#a01c3a', { roughness: 0.45, side: THREE.DoubleSide }), gold = skin('#ffc24d', { metalness: 0.75, roughness: 0.3 }), lit = new THREE.MeshBasicMaterial({ color: '#ffd28a', fog: false });
     palace.position.set(HILL[0], high(...HILL) - 0.6, HILL[1]);
     scene.add(palace);
     const eaves = (wide, tall) => { const line = Array.from({ length: 12 }, (_, i) => { const v = i / 11; return new THREE.Vector2(wide * (1 - v) ** 1.7 + 0.12, v * tall); }); return new THREE.LatheGeometry(line, 8); };
@@ -102,8 +105,25 @@ export function sentiment() {
     const heart = new THREE.Shape(); heart.moveTo(0, -1.25); heart.bezierCurveTo(-2.3, 0.2, -1.5, 1.75, 0, 0.75); heart.bezierCurveTo(1.5, 1.75, 2.3, 0.2, 0, -1.25);
     const lamp = new THREE.Group(), core = new THREE.Mesh(new THREE.ExtrudeGeometry(heart, { depth: 0.5, bevelSize: 0.3, bevelThickness: 0.3, bevelSegments: 6 }).center(), new THREE.MeshBasicMaterial({ color: '#ffe0b0', fog: false })), near = glow('#ff8a5a', 11, 0.9), far = glow('#ff5a5a', 40, 0.34), hoops = [2.7, 3.3].map((r, i) => { const one = new THREE.Mesh(new THREE.TorusGeometry(r, 0.07, 8, 60), new THREE.MeshBasicMaterial({ color: '#ffc24d', fog: false })); one.rotation.x = 1.2 + i * 0.4; return one; });
     lamp.add(core, near, far, ...hoops);
-    lamp.position.set(HILL[0], palace.position.y + 19.6, HILL[1]);
+    lamp.position.set(HILL[0], palace.position.y + 18.6, HILL[1]);
     scene.add(lamp);
+
+    // Four wings behind it, the same as the ones on somebody you have met.
+    const wing = (long, wide_, dip) => { const line = new THREE.Shape(); line.moveTo(0, 0); line.bezierCurveTo(wide_ * 0.2, long * 0.6, wide_ * 0.6, long * 1.02, wide_, long); line.bezierCurveTo(wide_ * 1.18, long * 0.8, wide_ * 1.02, long * 0.4, wide_ * dip, long * 0.16); line.quadraticCurveTo(wide_ * 0.3, -long * 0.02, 0, 0); return new THREE.ShapeGeometry(line, 24); };
+    const gauze = drawn(512, 512, (b, w, h) => {
+        const g = b.createRadialGradient(0, h, 20, 0, h, w * 1.3); g.addColorStop(0, '#fff6e4'); g.addColorStop(0.4, '#ffc2ae'); g.addColorStop(0.8, '#ff7f8c'); g.addColorStop(1, '#ffe0b4'); b.fillStyle = g; b.fillRect(0, 0, w, h);
+        b.strokeStyle = 'rgba(255, 250, 230, .85)'; b.lineCap = 'round';
+        for (let k = 0; k < 8; k++) { const a = 0.12 + k / 7 * 1.34; b.lineWidth = 6; b.beginPath(); b.moveTo(0, h); b.quadraticCurveTo(Math.sin(a) * w * 0.4, h - Math.cos(a) * h * 0.75, Math.sin(a) * w * 1.2, h - Math.cos(a) * h * 1.2); b.stroke(); }
+        for (const [x, y, size] of [[0.66, 0.34, 54], [0.84, 0.66, 32]]) { b.fillStyle = '#b01f48'; b.beginPath(); b.arc(x * w, y * h, size, 0, TAU); b.fill(); b.fillStyle = '#ffe7b8'; b.beginPath(); b.arc(x * w, y * h, size * 0.66, 0, TAU); b.fill(); b.fillStyle = '#ff5a72'; b.beginPath(); b.arc(x * w, y * h, size * 0.36, 0, TAU); b.fill(); }
+    });
+    const silk = new THREE.MeshBasicMaterial({ map: gauze, side: THREE.DoubleSide, transparent: true, opacity: 0.86, depthWrite: false, fog: false }), wings = [-1, 1].map((side) => {
+        const both = new THREE.Group();
+        for (const [long, wide_, dip, lean, up] of [[15, 13, 0.8, 0.1, 0.2], [8.4, 10.5, 0.92, -0.72, -0.4]]) { const made = wing(long, wide_, dip), q = made.attributes.position, uv = made.attributes.uv; for (let k = 0; k < q.count; k++) uv.setXY(k, q.getX(k) / (wide_ * 1.12), q.getY(k) / (long * 1.04)); const one = new THREE.Mesh(made, silk); one.rotation.z = lean * -1; one.position.set(1.2, up, up * 0.2); both.add(one); }
+        both.scale.set(side * 0.86, 0.86, 1);
+        both.position.z = -2.4;
+        lamp.add(both);
+        return { both, side };
+    });
 
     /* ---------------- lamps, everywhere ---------------- */
 
@@ -122,6 +142,17 @@ export function sentiment() {
     many(new THREE.SphereGeometry(0.27, 14, 10).scale(1, 1.2, 1), new THREE.MeshBasicMaterial({ color: '#ffffff', fog: false }), 22, (o, i) => { o.position.set(posts[i][0], posts[i][1] + 2.45, posts[i][2]); return ['#ff7a4a', '#ff4a5a', '#ffb45a'][i % 3]; });
     const posted = points(22, (i) => [posts[i][0], posts[i][1] + 2.45, posts[i][2]], (i) => reds[i % 4], 3.4, 0.9);
 
+    // Arches over the road, with more roses on them than there is arch.
+    const rose = [], petal_ = new THREE.SphereGeometry(1, 9, 5, 0, TAU, 0, Math.PI * 0.5);
+    for (const [n, share] of [0.2, 0.36, 0.54].entries()) {
+        const spot = way.getPointAt(share), ahead = way.getTangentAt(share), turn = Math.atan2(ahead.x, ahead.z), arch = new THREE.Mesh(new THREE.TorusGeometry(3.1, 0.16, 10, 40, Math.PI), gold);
+        arch.position.set(spot.x, spot.y - 0.2, spot.z); arch.rotation.y = turn; arch.scale.y = 1.22;
+        scene.add(arch);
+        for (let k = 0; k < (low ? 9 : 15); k++) { const a = Math.PI * (0.03 + 0.94 * k / (low ? 8 : 14)), out = 3.1 + (roll() - 0.5) * 0.5, along = Math.cos(a) * out; rose.push([spot.x + Math.cos(turn) * along, spot.y - 0.2 + Math.sin(a) * out * 1.22, spot.z - Math.sin(turn) * along + 0.24, 0.34 + roll() * 0.24, k % 3]); }
+    }
+    many(petal_, skin('#ffffff', { side: THREE.DoubleSide, roughness: 0.7, emissive: '#7a1026', emissiveIntensity: 0.4 }), rose.length * 9, (o, i) => { const [x, y, z, big] = rose[Math.floor(i / 9)], k = i % 9, ring = k < 1 ? 0 : k < 4 ? 1 : 2, a = k * 2.4 + i, far = ring * big * 0.34; o.position.set(x + Math.cos(a) * far, y + Math.sin(a) * far, z + (2 - ring) * big * 0.3); o.rotation.set(Math.PI / 2 - 0.5 * Math.sin(a), 0.5 * Math.cos(a), 0); o.scale.set(big * (0.34 + ring * 0.1), big * 0.3, big * (0.34 + ring * 0.1)); return [`hsl(${346 + ring * 6}, 86%, ${20 + ring * 13}%)`, `hsl(${8 + ring * 6}, 90%, ${44 + ring * 15}%)`, `hsl(${340 + ring * 6}, 74%, ${38 + ring * 17}%)`][rose[Math.floor(i / 9)][4]]; });
+    many(crown(9, { size: 1.7, low: 0.55, tall: 0.6 }), leafSkin(0), rose.length, (o, i) => { const [x, y, z] = rose[i]; o.position.set(x + (roll() - 0.5) * 0.3, y - 0.62, z - 0.34); o.rotation.y = roll() * TAU; o.scale.setScalar(0.42 + roll() * 0.12); return `hsl(${84 + roll() * 30}, 46%, ${50 + roll() * 14}%)`; });
+
     /* ---------------- weather ---------------- */
 
     const drops = Array.from({ length: 1100 }, () => [(roll() - 0.5) * 60, roll() * 34, 6 - roll() * 60, 0.8 + roll() * 0.6]), streaks = new THREE.BufferGeometry();
@@ -139,7 +170,7 @@ export function sentiment() {
     const set = { lamps: 0.8, rain: 0, petals: 0.35, rise: 0.4 }, base = new THREE.Vector3(-4, 14, 26), aim = new THREE.Vector3(4, 26, -90), to = new THREE.Vector3(), towards = new THREE.Vector3(), shades = ['top', 'middle', 'low'];
     shades.forEach((name, i) => sky.material.uniforms[name].value.set(mood.sky[i]));
 
-    function where() { to.set(-3, tall ? 9 : 6.4, tall ? 24 : 17); towards.set(tall ? 5 : 2.5, tall ? 15 : 14.5, -90); }
+    function where() { to.set(-3, tall ? 9 : 6.4, tall ? 24 : 17); towards.set(tall ? 5 : 2.5, tall ? 17 : 19, -90); }
     where();
 
     return {
@@ -171,11 +202,14 @@ export function sentiment() {
             sky.material.uniforms.flash.value = flash * 0.5;
             sky.material.uniforms.time.value = time;
 
-            lamp.position.y = palace.position.y + 19.6 + Math.sin(time * 0.6) * 0.3;
+            lamp.position.y = palace.position.y + 18.6 + Math.sin(time * 0.6) * 0.3;
             lamp.rotation.y = Math.sin(time * 0.3) * 0.5;
             core.scale.setScalar(0.92 + thud * 0.13);
             near.material.opacity = (0.55 + thud * 0.4) * set.lamps;
             far.material.opacity = (0.22 + thud * 0.16) * set.lamps;
+            wings.forEach(({ both, side }) => { both.rotation.y = side * (0.24 + Math.sin(time * 0.7) * 0.16 + thud * 0.03); });
+            silk.opacity = 0.5 + set.lamps * 0.36;
+            leaves.userData.time.value = time;
             hoops.forEach((one, i) => { one.rotation.z = time * (0.3 - i * 0.55); one.rotation.x = 1.2 + i * 0.4 + Math.sin(time * 0.4 + i) * 0.3; });
             walls.emissiveIntensity = set.lamps * (0.9 + thud * 0.25);
             streets.material.opacity = set.lamps * (0.72 + thud * 0.28);

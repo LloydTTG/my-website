@@ -1,93 +1,11 @@
 /* ============================================================
-   Those who are not people. The god of wisdom, who is only a hologram
-   for now, and the seven Gnophian Syntis, who are not.
+   Plainer figures of the seven, for when the real ones cannot be loaded.
    ============================================================ */
 
 import * as THREE from 'three';
-import { hologram } from './light.js';
 import { ease, glow } from './stage.js';
 
 const curve = (points, turns = 40) => new THREE.LatheGeometry(new THREE.SplineCurve(points.map(([x, y]) => new THREE.Vector2(x, y))).getPoints(36), turns);
-
-/* ---------------- the god of wisdom ---------------- */
-
-/* A robe, a hood with nobody in it, and rings of writing that never stop. */
-export function keeper() {
-    const group = new THREE.Group(), skin = hologram('#a9ffd9'), dim = hologram('#4fd9a4'), light = new THREE.MeshBasicMaterial({ color: '#eafff5', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
-    const add = (shape, material, y = 0, z = 0) => { const mesh = new THREE.Mesh(shape, material); mesh.position.set(0, y, z); group.add(mesh); return mesh; };
-
-    add(curve([[1.15, 0.25], [0.95, 0.5], [0.66, 1.5], [0.56, 2.5], [0.62, 3], [0.8, 3.3], [0.66, 3.55], [0.2, 3.66]], 14), skin);
-    add(curve([[0.86, 0.35], [0.7, 0.9], [0.45, 2], [0.4, 3.1]], 9), dim);
-
-    // The hood is open at the front, and there is nobody in it but two lights.
-    const cowl = new THREE.LatheGeometry(new THREE.SplineCurve([[0.66, -0.62], [0.52, -0.3], [0.5, 0.05], [0.44, 0.42], [0.26, 0.78], [0.03, 1.12]].map(([x, y]) => new THREE.Vector2(x, y))).getPoints(26), 30, Math.PI * 0.23, Math.PI * 1.54), bent = cowl.attributes.position;
-    for (let i = 0; i < bent.count; i++) { const up = Math.max(0, bent.getY(i)); bent.setZ(i, bent.getZ(i) - up * up * 0.42); }
-    cowl.computeVertexNormals();
-    add(cowl, skin, 4.05);
-
-    const nobody = add(new THREE.SphereGeometry(0.4, 22, 16), new THREE.MeshBasicMaterial({ color: '#020806', transparent: true, opacity: 0, fog: false }), 4.12, -0.02);
-    nobody.scale.set(0.98, 1.2, 0.9);
-    const eyes = [-1, 1].map((side) => { const one = add(new THREE.SphereGeometry(0.05, 14, 10), light, 4.14, 0.34); one.position.x = side * 0.14; one.scale.set(1.45, 0.42, 0.5); one.rotation.z = side * 0.16; return one; });
-
-    // Tablets that he is reading while he talks to you.
-    const tablets = Array.from({ length: 5 }, (_, i) => { const one = add(new THREE.BoxGeometry(0.42, 0.58, 0.04), dim); one.add(new THREE.LineSegments(new THREE.EdgesGeometry(one.geometry), new THREE.LineBasicMaterial({ color: '#c8ffe6', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }))); one.userData.at = i / 5 * Math.PI * 2; return one; });
-
-    // Sleeves, folded. He did not bring hands.
-    for (const side of [-1, 1]) {
-        const sleeve = add(new THREE.CylinderGeometry(0.16, 0.36, 1.35, 12, 1, true), skin, 2.75, 0.34);
-        sleeve.position.x = side * 0.5;
-        sleeve.rotation.set(-0.72, 0, side * -0.86);
-    }
-
-    const canvas = document.createElement('canvas');
-    canvas.width = 1024;
-    canvas.height = 64;
-    const brush = canvas.getContext('2d');
-    brush.fillStyle = '#ffffff';
-    for (let x = 0; x < 1010;) { const long = 6 + (x * 7919 % 31); brush.fillRect(x, 22, long, 7); if (x * 31 % 7 < 4) brush.fillRect(x, 38, long * 0.7, 7); x += long + 9; }
-    const words = new THREE.CanvasTexture(canvas);
-    words.wrapS = THREE.RepeatWrapping;
-    words.repeat.x = 2;
-
-    const rings = [[1.75, 3.3, 0.3], [2.25, 2.3, -0.2], [1.35, 4.35, 0.5]].map(([wide, y, pace]) => {
-        const ring = add(new THREE.CylinderGeometry(wide, wide, 0.34, 70, 1, true), new THREE.MeshBasicMaterial({ map: words, color: '#8dffcb', transparent: true, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }), y);
-        ring.userData.pace = pace;
-        return ring;
-    });
-
-    const shine = glow('#8dffcb', 8, 0), foot = new THREE.Mesh(new THREE.CircleGeometry(1.7, 50), new THREE.MeshBasicMaterial({ map: shine.material.map, color: '#8dffcb', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-    shine.position.y = 2.8;
-    foot.rotation.x = -Math.PI / 2;
-    foot.position.y = 0.05;
-    group.add(shine, foot);
-
-    let want = 0, here = 0, broken = 0;
-
-    return {
-        group,
-        show: (on) => { want = on; if (!on && here < 0.02) broken = 0; },
-        break: (how) => { broken = how; here = Math.max(here, 0.9); },
-
-        step(dt, time) {
-            here = ease(here, want, want ? 2.2 : 3.4, dt);
-            group.visible = here > 0.012;
-            if (!group.visible) return;
-
-            // When he is losing himself, he does it in pieces.
-            const slip = broken ? Math.max(0, Math.sin(time * 13) * Math.sin(time * 31)) : 0, much = here * (1 - slip * 0.85);
-            for (const material of [skin, dim]) { material.uniforms.time.value = time * (broken ? 4 : 1); material.uniforms.much.value = much * (material === dim ? 0.6 : 0.95); }
-            light.opacity = much * (Math.sin(time * 0.37) > 0.985 ? 0 : 1);
-            for (const eye of eyes) eye.visible = here > 0.5;
-            nobody.material.opacity = here * 0.82;
-            tablets.forEach((one, i) => { const turn = one.userData.at + time * 0.22; one.position.set(Math.cos(turn) * 2.35, 3 + Math.sin(time * 0.7 + i * 2) * 0.55, Math.sin(turn) * 1.6); one.rotation.y = -turn + Math.PI / 2; one.children[0].material.opacity = much * 0.8; });
-            group.scale.set(1 + slip * 0.22, 0.86 + here * 0.14, 1);
-            group.position.x = slip * 0.35 * Math.sin(time * 57);
-            rings.forEach((ring, i) => { ring.rotation.set(Math.sin(time * 0.3 + i) * 0.16, time * ring.userData.pace * (broken ? 5 : 1), Math.cos(time * 0.24 + i) * 0.12); ring.material.opacity = much * 0.85; });
-            shine.material.opacity = here * 0.36;
-            foot.material.opacity = here * 0.7;
-        },
-    };
-}
 
 /* ---------------- the Gnophian Syntis ---------------- */
 

@@ -65,7 +65,7 @@ export class Talk {
         if (this.still) { this.takes = 0; all(); return letters.length; }
 
         // When each letter is due, counted from the first.
-        const careful = CAREFUL.names.includes(this.box.dataset.who) && this.box.dataset.voice !== 'tara', due = [];
+        const careful = CAREFUL.names.includes(this.box.dataset.who), due = [];
         let at = 0;
 
         for (const letter of letters) {
@@ -86,6 +86,15 @@ export class Talk {
         return letters.length;
     }
 
+    /* Nothing is being typed out any more. */
+    quiet() {
+        clearInterval(this.typing);
+        this.typing = 0;
+    }
+
+    /* Whether somebody can see what is being said. */
+    get shown() { return !this.box.hidden && this.box.classList.contains('up'); }
+
     down() {
         this.box.classList.remove('up');
         clearTimeout(this.leaving);
@@ -95,7 +104,13 @@ export class Talk {
     /* Plays a list of lines and cues. `cue` may give back something to wait
        for. Skipping still runs every cue, so nothing is left undone. */
     play(lines, { cue = () => {}, canSkip = true } = {}) {
+        // There is only ever one scene, and it starts with nothing half said.
+        this.scene?.end();
         this.hush();
+        this.quiet();
+
+        // Something going wrong with a picture is no reason to stop talking.
+        const act = async (name, skipped) => { try { await cue(name, skipped); } catch (error) { console.warn(`The cue ${name} did not work:`, error); } };
 
         return new Promise((done) => {
             let i = -1, over = false, busy = false;
@@ -105,8 +120,8 @@ export class Talk {
 
                 over = true;
                 this.scene = null;
-                clearInterval(this.typing);
-                for (const line of lines.slice(i + 1)) if (line.cue) cue(line.cue, true);
+                this.quiet();
+                for (const line of lines.slice(i + 1)) if (line.cue) act(line.cue, true);
 
                 this.box.classList.remove('scene');
                 this.down();
@@ -121,7 +136,7 @@ export class Talk {
 
                 while (!over && i < lines.length && lines[i].cue) {
                     busy = true;
-                    await cue(lines[i].cue, false);
+                    await act(lines[i].cue, false);
                     busy = false;
                     i += 1;
                 }

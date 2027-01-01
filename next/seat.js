@@ -5,11 +5,11 @@
    ============================================================ */
 
 import * as THREE from 'three';
-import { keeper } from './beings.js';
 import { emblem, EMBLEMS } from './emblems.js';
-import { TRIALS } from './game.js';
+import { passed as count, TRIALS } from './game.js';
+import { person } from './people.js';
 import { firstQuill } from './quill.js';
-import { dice, drawn, ease, glow, halo } from './stage.js';
+import { aurora, dice, drawn, ease, glow, halo } from './stage.js';
 
 export function seat() {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 1, 0.1, 260), roll = dice(3307);
@@ -18,27 +18,7 @@ export function seat() {
 
     /* ---------------- the sky up here ---------------- */
 
-    const dome = new THREE.Mesh(new THREE.SphereGeometry(180, 40, 24), new THREE.ShaderMaterial({
-        side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { time: { value: 0 } },
-        vertexShader: 'varying vec3 at; void main() { at = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-        fragmentShader: `
-            varying vec3 at; uniform float time;
-            float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); }
-            float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-            void main() {
-                float up = at.y, round = atan(at.x, -at.z);
-                vec3 colour = mix(vec3(.03, .17, .16), vec3(.008, .03, .055), smoothstep(-.1, .75, up));
-
-                // Curtains of green light, slowly folding.
-                float fold = noise(vec2(round * 3.2 + time * .035, up * 1.4)) * 1.3 + noise(vec2(round * 9. - time * .06, 2.)) * .35;
-                float band = smoothstep(.62, 1.15, fold) * smoothstep(.04, .22, up) * smoothstep(.95, .28, up);
-                colour += mix(vec3(.12, .85, .5), vec3(.25, .45, .85), smoothstep(.2, .7, up)) * band * (.45 + .55 * noise(vec2(round * 46., time * .25))) * .8;
-
-                vec2 cell = vec2(round * 60., up * 95.);
-                float star = step(.985, hash(floor(cell))) * smoothstep(.42, .0, length(fract(cell) - .5));
-                gl_FragColor = vec4(colour + star * smoothstep(.0, .3, up) * .9, 1.);
-            }`,
-    }));
+    const dome = aurora();
     scene.add(dome);
 
     /* ---------------- the floor, and what it hangs from ---------------- */
@@ -150,9 +130,8 @@ export function seat() {
     steps.position.set(0, -0.3, -15.6);
     scene.add(steps);
 
-    const him = keeper();
-    him.group.position.set(0, 0.2, -17.4);
-    scene.add(him.group);
+    // He is only sent for once somebody is going to open it.
+    let him = null;
 
     /* ---------------- light ---------------- */
 
@@ -168,7 +147,20 @@ export function seat() {
 
     /* ---------------- what changes ---------------- */
 
-    let speaking = '', cast = 0, casting = 0, raised = 0, lift = 0, passed = 0, hover = -1, facing = -1, ajar = 0, open = 0, view = 'hall', pace = 1.3, tall = false, wide = 1366, high = 768;
+    const lit = new THREE.DirectionalLight('#eafff4', 0);
+    lit.position.set(2, 6, 4);
+    scene.add(lit);
+
+    function send() {
+        if (him) return;
+
+        him = person('wisdom');
+        him.group.visible = false;
+        him.group.scale.setScalar(1.1);
+        scene.add(him.group);
+    }
+
+    let speaking = '', cast = 0, casting = 0, raised = 0, lift = 0, passed = 0, won = [], seen = 0, seeing = 0, hover = -1, facing = -1, ajar = 0, open = 0, view = 'hall', pace = 1.3, tall = false, wide = 1366, high = 768;
     const base = new THREE.Vector3(0, 3.6, 15), aim = new THREE.Vector3(0, 3, -4), to = base.clone(), towards = aim.clone(), spot = new THREE.Vector3();
 
     function where() {
@@ -181,19 +173,16 @@ export function seat() {
             return;
         }
 
-        // A phone cannot see all seven, so it looks towards the next.
-        const next = tall && !raised && passed < doors.length ? doors[passed].group.position.x : 0;
-        to.set(next * 0.35, tall ? 5 : 3.8, tall ? 24 : 15.5);
-        towards.set(next * 0.8, tall ? 3.8 : 4.1, -6);
+        to.set(0, tall ? 5 : 3.8, tall ? 24 : 15.5);
+        towards.set(0, tall ? 3.8 : 4.1, -6);
     }
 
     return {
         scene, camera, exposure: 1.1,
 
-        begin() { view = 'hall'; facing = -1; ajar = 0; cast = casting = 0; raised = 0; him.show(0); where(); base.copy(to); aim.copy(towards); if (!tall) { base.set(0, 1.9, 9); aim.set(0, 7, -20); } },
-        set(state, { door: seen }) { if (passed !== state.passed) { passed = state.passed; where(); } if (seen && view !== 'door') ajar = 1; },
+        begin() { view = 'hall'; facing = -1; ajar = 0; cast = casting = 0; raised = seeing = 0; where(); base.copy(to); aim.copy(towards); if (!tall) { base.set(0, 1.9, 9); aim.set(0, 7, -20); } },
+        set(state, { door: seen }) { won = state.won; passed = count(state); if (passed === TRIALS.length) send(); if (seen && view !== 'door') ajar = 1; },
         hover: (i) => { hover = i; },
-        face(i) { facing = i; view = 'hall'; pace = 2; where(); },
         heard(who) { speaking = who; },
 
         /* How far over the edge you are, from 0 to 1. */
@@ -202,11 +191,12 @@ export function seat() {
 
         cue(name) {
             if (name === 'seat') { view = 'hall'; facing = -1; pace = 0.75; where(); }
-            if (name === 'cast') { view = 'hall'; facing = -1; casting = 0.55; pace = 1; raised = 1; where(); }
+            if (name === 'cast') { view = 'hall'; facing = -1; casting = raised ? 1 : 0.55; pace = 1; raised = 1; where(); }
             if (name === 'hold') { casting = 0; raised = 1; pace = 1.2; where(); }
-            if (name === 'door') { view = 'door'; facing = -1; pace = 0.8; ajar = 1; him.show(1); him.break(0.6); where(); base.set(0, 2.4, -9.6); aim.set(0, 5, -20); }
-            if (name === 'name') him.break(0);
-            if (name === 'rest') { casting = raised = 0; view = 'hall'; pace = 1; him.show(0); where(); base.copy(to); aim.copy(towards); }
+            if (name === 'door') { view = 'door'; facing = -1; pace = 0.8; ajar = 1; send(); where(); base.set(0, 2.4, -9.6); aim.set(0, 5, -20); }
+            if (name === 'him') { seeing = 1; pace = 0.7; to.set(0.5, 3.7, tall ? -10.6 : -12.2); towards.set(0, 3.9, -18.4); }
+            if (name === 'name') { pace = 0.6; to.set(-0.4, 4.1, tall ? -12 : -13.6); towards.set(0, 4.05, -18.4); }
+            if (name === 'rest') { casting = raised = 0; view = 'hall'; pace = 1; seeing = 0; where(); base.copy(to); aim.copy(towards); }
         },
 
         step(dt, time) {
@@ -227,7 +217,7 @@ export function seat() {
 
             doors.forEach((one, i) => {
                 // The one whose turn it is burns brighter, and so does whoever is speaking.
-                const talking = speaking === one.kind, done = i < passed, shone = cast > 0.2 && !talking ? 0.85 : speaking ? (talking ? 1.5 : 0.28) : facing >= 0 ? (facing === i ? 1.1 : 0.2) : hover === i ? 1.2 : i === passed ? 0.95 : done ? 0.6 : 0.26, beat = 1 + Math.sin(time * 1.3 + i) * 0.1;
+                const talking = speaking === one.kind, done = won[i] === true, lost = i === 4 && !done, shone = lost ? 0.03 : cast > 0.2 && !talking ? 0.85 : speaking ? (talking ? 1.5 : 0.28) : facing >= 0 ? (facing === i ? 1.1 : 0.2) : hover === i ? 1.2 : done ? 0.8 : 0.4, beat = 1 + Math.sin(time * 1.3 + i) * 0.1;
                 one.much = ease(one.much, shone, 4, dt);
                 one.ajar = ease(one.ajar, done ? 0.34 : 0, 1.6, dt);
                 one.hinge.rotation.y = -one.ajar * 1.5;
@@ -250,19 +240,11 @@ export function seat() {
             for (const [half, side] of halves) half.rotation.y = side * open * 1.35;
             beyond.visible = open > 0.01;
             gleam.material.opacity = 0.1 + open * 0.16;
-            him.step(dt, time);
+            seen = ease(seen, seeing, 1.1, dt);
+            if (him) { him.group.visible = seen > 0.02; him.group.position.set(0, 0.15, -19.6 + seen * 1.9); him.step(dt, time); lit.intensity = seen * 0.7; }
         },
 
-        /* Where each door is on the screen: left, top, width, height. */
-        spots(width, height) {
-            camera.updateMatrixWorld();
-
-            return doors.map(({ group }) => {
-                const end = (x, y) => { spot.set(x, y, 0).applyMatrix4(group.matrixWorld).project(camera); return [(spot.x + 1) / 2 * width, (1 - spot.y) / 2 * height]; };
-                const [left, top] = end(-1.1, 5.4), [right, bottom] = end(1.1, 0);
-                return [left, top, right - left, bottom - top];
-            });
-        },
+        spots: () => [],
     };
 }
 
